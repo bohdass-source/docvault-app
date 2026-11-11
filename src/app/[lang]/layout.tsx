@@ -3,6 +3,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { getDictionary, resolveLocale } from "@/i18n";
 import { locales } from "@/i18n/config";
+import { metadataBase } from "@/lib/metadata";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -28,8 +29,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   const dict = getDictionary(resolveLocale(lang));
   return {
+    metadataBase,
     title: { default: dict.meta.title, template: `%s · ${dict.meta.name}` },
     description: dict.meta.description,
+    applicationName: dict.meta.name,
   };
 }
 
@@ -52,6 +55,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       className={`${fraunces.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-canvas text-ink">
+        {/* Scroll effects start hidden or muted. Without JavaScript nothing would ever reveal them. */}
+        <noscript>
+          <style>{".reveal,.tagline-word{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <a
           href="#content"
           className="sr-only rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"

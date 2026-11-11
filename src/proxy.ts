@@ -52,5 +52,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skip API routes, Next internals and anything that looks like a file.
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
+  // "apple-icon" is a generated image route with no file extension.
+  matcher: ["/((?!api|_next|apple-icon|.*\\..*).*)"],
 };

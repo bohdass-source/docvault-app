@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { openPortalAction, startCheckoutAction } from "@/actions/billing";
 import { Button, ButtonLink } from "@/components/button";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getDictionary, resolveLocale, type Dictionary, type Locale } from "@/i18n";
 import { href } from "@/i18n/config";
@@ -11,14 +12,16 @@ import { getBilling } from "@/lib/data";
 import { isPremium } from "@/lib/documents";
 import { capabilities } from "@/lib/env";
 import { fill, formatDate } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { getSession } from "@/lib/session";
 
 type Props = PageProps<"/[lang]/premium">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
-  const t = getDictionary(resolveLocale(lang)).premium;
-  return { title: t.title, description: t.description };
+  const locale = resolveLocale(lang);
+  const t = getDictionary(locale).premium;
+  return pageMetadata({ locale, path: "/premium", title: t.title, description: t.description });
 }
 
 /** Price from Stripe. Cached, so it is part of the static shell. */
@@ -133,6 +136,7 @@ export default async function PremiumPage({ params }: Props) {
           <p className="text-sm text-ink-faint">{t.plannedNote}</p>
         </section>
       </main>
+      <SiteFooter locale={locale} />
     </>
   );
 }
