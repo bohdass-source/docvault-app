@@ -42,3 +42,14 @@ export async function getDocument(userId: string, id: string) {
     },
   });
 }
+
+export async function getBilling(userId: string) {
+  return db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: {
+      premiumUntil: true,
+      stripeCustomerId: true,
+      subscription: { select: { status: true, currentPeriodEnd: true, cancelAtPeriodEnd: true } },
+    },
+  });
+}
