@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 import { hasLocale, localeCookie, locales, matchLocale } from "@/i18n/config";
+
+const protectedSections = new Set(["vault", "scan", "settings"]);
 
 /**
  * Every page lives under /en or /de. A request without a locale prefix is
@@ -9,12 +12,35 @@ import { hasLocale, localeCookie, locales, matchLocale } from "@/i18n/config";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const hasPrefix = locales.some(
+  const remembered = request.cookies.get(localeCookie)?.value;
+
+  const prefix = locales.find(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
-  if (hasPrefix) return;
+  if (prefix) {
+    // Optimistic gate: no session cookie means a clean 307 before anything
+    // renders. This is a convenience, not the permission check. The real
+    // check is requireUser() in every protected page and Server Action.
+    const section = pathname.split("/")[2];
+    if (section && protectedSections.has(section) && !getSessionCookie(request)) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${prefix}/sign-in`;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
 
-  const remembered = request.cookies.get(localeCookie)?.value;
+    if (remembered === prefix) return;
+    // Remember the language of the page being viewed, so links without a
+    // prefix (emails, redirects after sign-out) land in the same language.
+    const response = NextResponse.next();
+    response.cookies.set(localeCookie, prefix, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+    return response;
+  }
+
   const locale = hasLocale(remembered)
     ? remembered
     : matchLocale(request.headers.get("accept-language"));

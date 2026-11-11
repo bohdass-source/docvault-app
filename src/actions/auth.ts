@@ -1,0 +1,165 @@
+"use server";
+
+import { APIError } from "better-auth/api";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { getDictionary } from "@/i18n";
+import { href } from "@/i18n/config";
+import { auth } from "@/lib/auth";
+import { appUrl, capabilities } from "@/lib/env";
+import { localeFrom, text, type FormState } from "@/lib/form-state";
+
+const email = z.email().max(254);
+const password = z.string().min(8).max(128);
+
+function errorCode(error: unknown): string | null {
+  if (error instanceof APIError) {
+    const code = (error.body as { code?: unknown } | undefined)?.code;
+    return typeof code === "string" ? code : "UNKNOWN";
+  }
+  return null;
+}
+
+export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const locale = localeFrom(formData);
+  const t = getDictionary(locale).auth;
+  const values = { name: text(formData, "name").trim(), email: text(formData, "email").trim() };
+
+  const parsed = z
+    .object({ name: z.string().min(1).max(80), email, password })
+    .safeParse({ ...values, password: text(formData, "password") });
+
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0]);
+      if (field === "name") fieldErrors.name = t.errors.nameRequired;
+      if (field === "email") fieldErrors.email = t.errors.emailInvalid;
+      if (field === "password") fieldErrors.password = t.errors.passwordLength;
+    }
+    return { fieldErrors, values };
+  }
+
+  try {
+    await auth.api.signUpEmail({
+      body: { ...parsed.data, locale },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === null) throw error;
+    if (code.startsWith("USER_ALREADY_EXISTS")) {
+      return { fieldErrors: { email: t.errors.emailTaken }, values };
+    }
+    if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
+      return { fieldErrors: { password: t.errors.passwordLength }, values };
+    }
+    return { message: t.errors.generic, values };
+  }
+
+  // Onboarding: straight to the first document.
+  redirect(href(locale, "/vault"));
+}
+
+export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const locale = localeFrom(formData);
+  const t = getDictionary(locale).auth;
+  const values = { email: text(formData, "email").trim() };
+
+  const parsed = z
+    .object({ email, password: z.string().min(1).max(128) })
+    .safeParse({ ...values, password: text(formData, "password") });
+
+  if (!parsed.success) {
+    return { message: t.errors.invalidCredentials, values };
+  }
+
+  try {
+    await auth.api.signInEmail({ body: parsed.data, headers: await headers() });
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === null) throw error;
+    // One message for every credential failure: never reveal which part was wrong.
+    return { message: t.errors.invalidCredentials, values };
+  }
+
+  redirect(href(locale, "/vault"));
+}
+
+export async function googleSignInAction(formData: FormData): Promise<void> {
+  const locale = localeFrom(formData);
+  if (!capabilities.google) redirect(href(locale, "/sign-in"));
+
+  const result = await auth.api.signInSocial({
+    body: {
+      provider: "google",
+      callbackURL: href(locale, "/vault"),
+      errorCallbackURL: href(locale, "/sign-in"),
+    },
+    headers: await headers(),
+  });
+
+  redirect(result.url ?? href(locale, "/sign-in"));
+}
+
+export async function signOutAction(formData: FormData): Promise<void> {
+  const locale = localeFrom(formData);
+  await auth.api.signOut({ headers: await headers() });
+  redirect(href(locale));
+}
+
+export async function requestPasswordResetAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const locale = localeFrom(formData);
+  const t = getDictionary(locale).auth;
+  const values = { email: text(formData, "email").trim() };
+
+  const parsed = email.safeParse(values.email);
+  if (!parsed.success) {
+    return { fieldErrors: { email: t.errors.emailInvalid }, values };
+  }
+
+  try {
+    await auth.api.requestPasswordReset({
+      body: { email: parsed.data, redirectTo: `${appUrl}${href(locale, "/reset-password")}` },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (errorCode(error) === null) throw error;
+    // Fall through: the answer is the same whether or not the account exists.
+  }
+
+  return { ok: true, message: t.resetSent };
+}
+
+export async function resetPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const locale = localeFrom(formData);
+  const t = getDictionary(locale).auth;
+
+  const parsed = z
+    .object({ token: z.string().min(1), newPassword: password })
+    .safeParse({ token: text(formData, "token"), newPassword: text(formData, "password") });
+
+  if (!parsed.success) {
+    const tokenIssue = parsed.error.issues.some((issue) => issue.path[0] === "token");
+    return tokenIssue
+      ? { message: t.resetInvalid }
+      : { fieldErrors: { password: t.errors.passwordLength } };
+  }
+
+  try {
+    await auth.api.resetPassword({ body: parsed.data, headers: await headers() });
+  } catch (error) {
+    const code = errorCode(error);
+    if (code === null) throw error;
+    if (code === "PASSWORD_TOO_SHORT" || code === "PASSWORD_TOO_LONG") {
+      return { fieldErrors: { password: t.errors.passwordLength } };
+    }
+    return { message: t.resetInvalid };
+  }
+
+  redirect(`${href(locale, "/sign-in")}?reset=done`);
+}
