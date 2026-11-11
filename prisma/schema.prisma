@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Better Auth ─────────────────────────
+// user / session / account / verification are owned by Better Auth.
+// The extra columns on User are the only app fields on these tables.
+
+model User {
+  id            String   @id
+  name          String
+  email         String
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  /// The one field every premium check keys off (period end plus a short grace window).
+  premiumUntil     DateTime?
+  stripeCustomerId String?   @unique
+  /// Default reminder lead times in days before expiry.
+  reminderOffsets  Int[]     @default([90, 30, 7])
+  /// Language for reminder emails: "en" or "de".
+  locale           String    @default("en")
+
+  sessions     Session[]
+  accounts     Account[]
+  documents    Document[]
+  subscription Subscription?
+  usageEvents  UsageEvent[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────────────────── DocVault ─────────────────────────
+
+enum DocumentType {
+  PASSPORT
+  ID_CARD
+  DRIVER_LICENSE
+  VISA
+  INSURANCE
+  WARRANTY
+  VEHICLE
+  OTHER
+}
+
+enum DocumentSource {
+  SCAN
+  MANUAL
+}
+
+/// Metadata only. The scanned image never reaches the server: it stays
+/// encrypted in the browser's IndexedDB, keyed by this row's id.
+model Document {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       DocumentType
+  title      String
+  /// Who the document belongs to (self, spouse, child, parent).
+  holderName String?
+  expiresOn  DateTime       @db.Date
+  /// Per-document override. Empty means "use the user's defaults".
+  reminderOffsets Int[]     @default([])
+  source     DocumentSource @default(MANUAL)
+  archivedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  reminders ReminderLog[]
+
+  @@index([userId, expiresOn])
+  @@map("document")
+}
+
+/// One row per reminder that went out. The unique key makes the cron
+/// idempotent, and because it includes expiresOn, renewing a document
+/// (new date) starts a fresh reminder cycle.
+model ReminderLog {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  offsetDays Int
+  expiresOn  DateTime @db.Date
+  sentAt     DateTime @default(now())
+
+  @@unique([documentId, offsetDays, expiresOn])
+  @@map("reminder_log")
+}
+
+/// Local mirror of the Stripe subscription, written only by the webhook
+/// and the eager sync on the checkout success page.
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeSubscriptionId String   @unique
+  stripeCustomerId     String
+  status               String
+  priceId              String
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("subscription")
+}
+
+enum UsageEventType {
+  SCAN_STARTED
+  SCAN_CONFIRMED
+  DOC_CREATED
+  DOC_RENEWED
+  REMINDER_SENT
+}
+
+/// What the user did, for the retention loop.
+model UsageEvent {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       UsageEventType
+  documentId String?
+  createdAt  DateTime       @default(now())
+
+  @@index([userId, createdAt])
+  @@map("usage_event")
+}
