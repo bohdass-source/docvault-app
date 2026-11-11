@@ -1,0 +1,169 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { getDictionary } from "@/i18n";
+import { href, locales } from "@/i18n/config";
+import { countDocuments, getAccount } from "@/lib/data";
+import { db } from "@/lib/db";
+import {
+  documentTypes,
+  FREE_DOCUMENT_LIMIT,
+  isPremium,
+  parseIsoDate,
+  REMINDER_OFFSET_CHOICES,
+} from "@/lib/documents";
+import { localeFrom, text, type FormState } from "@/lib/form-state";
+import { requireUser } from "@/lib/session";
+
+export type DocumentFormState = FormState & {
+  /** Set after a successful create, so the client can file the scan under it. */
+  documentId?: string;
+  /** True when the free plan limit blocked the save. */
+  limitReached?: boolean;
+};
+
+const fields = z.object({
+  type: z.enum(documentTypes),
+  title: z.string().trim().min(1).max(120),
+  holderName: z.string().trim().max(80),
+  expiresOn: z.string(),
+});
+
+type Parsed =
+  | { ok: true; data: { type: (typeof documentTypes)[number]; title: string; holderName: string | null; expiresOn: Date } }
+  | { ok: false; state: DocumentFormState };
+
+function parseDocument(formData: FormData): Parsed {
+  const t = getDictionary(localeFrom(formData)).documents;
+  const values = {
+    type: text(formData, "type"),
+    title: text(formData, "title"),
+    holderName: text(formData, "holderName"),
+    expiresOn: text(formData, "expiresOn"),
+  };
+
+  const parsed = fields.safeParse(values);
+  const expiresOn = parseIsoDate(values.expiresOn);
+  const fieldErrors: Record<string, string> = {};
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0]);
+      if (field === "title") fieldErrors.title = t.errors.titleRequired;
+      if (field === "type") fieldErrors.type = t.errors.typeRequired;
+      if (field === "holderName") fieldErrors.holderName = t.errors.holderTooLong;
+    }
+  }
+  if (!expiresOn || expiresOn.getUTCFullYear() < 2000 || expiresOn.getUTCFullYear() > 2100) {
+    fieldErrors.expiresOn = t.errors.dateRequired;
+  }
+
+  if (!parsed.success || !expiresOn || Object.keys(fieldErrors).length > 0) {
+    return { ok: false, state: { fieldErrors, values } };
+  }
+
+  return {
+    ok: true,
+    data: {
+      type: parsed.data.type,
+      title: parsed.data.title,
+      holderName: parsed.data.holderName || null,
+      expiresOn,
+    },
+  };
+}
+
+function revalidateVault() {
+  for (const locale of locales) revalidatePath(`/${locale}/vault`, "layout");
+}
+
+export async function createDocumentAction(
+  _prev: DocumentFormState,
+  formData: FormData,
+): Promise<DocumentFormState> {
+  const user = await requireUser();
+  const t = getDictionary(localeFrom(formData)).documents;
+
+  const parsed = parseDocument(formData);
+  if (!parsed.ok) return parsed.state;
+
+  // The paywall lives here, on the server. The UI only mirrors it.
+  const [account, count] = await Promise.all([getAccount(user.id), countDocuments(user.id)]);
+  if (!isPremium(account.premiumUntil) && count >= FREE_DOCUMENT_LIMIT) {
+    return { limitReached: true, message: t.errors.limitReached };
+  }
+
+  const source = text(formData, "source") === "SCAN" ? "SCAN" : "MANUAL";
+  const document = await db.document.create({
+    data: { ...parsed.data, userId: user.id, source },
+    select: { id: true },
+  });
+
+  await db.usageEvent.createMany({
+    data: [
+      ...(source === "SCAN"
+        ? [{ userId: user.id, type: "SCAN_CONFIRMED" as const, documentId: document.id }]
+        : []),
+      { userId: user.id, type: "DOC_CREATED" as const, documentId: document.id },
+    ],
+  });
+
+  revalidateVault();
+  return { ok: true, documentId: document.id };
+}
+
+export async function updateDocumentAction(
+  _prev: DocumentFormState,
+  formData: FormData,
+): Promise<DocumentFormState> {
+  const user = await requireUser();
+  const t = getDictionary(localeFrom(formData)).documents;
+  const id = text(formData, "id");
+
+  const parsed = parseDocument(formData);
+  if (!parsed.ok) return parsed.state;
+
+  // Scoped to the owner: updating someone else's id matches zero rows.
+  const existing = await db.document.findFirst({
+    where: { id, userId: user.id, archivedAt: null },
+    select: { expiresOn: true },
+  });
+  if (!existing) return { message: t.errors.notFound };
+
+  const offsets = formData
+    .getAll("reminderOffsets")
+    .map((value) => Number(value))
+    .filter((value) => (REMINDER_OFFSET_CHOICES as readonly number[]).includes(value));
+  const customOffsets = text(formData, "customReminders") === "on" ? [...new Set(offsets)] : [];
+
+  await db.document.update({
+    where: { id },
+    data: { ...parsed.data, reminderOffsets: customOffsets },
+  });
+
+  if (parsed.data.expiresOn.getTime() > existing.expiresOn.getTime()) {
+    await db.usageEvent.create({ data: { userId: user.id, type: "DOC_RENEWED", documentId: id } });
+  }
+
+  revalidateVault();
+  return { ok: true, message: t.saved };
+}
+
+export async function deleteDocumentAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const locale = localeFrom(formData);
+  const id = text(formData, "id");
+
+  await db.document.deleteMany({ where: { id, userId: user.id } });
+
+  revalidateVault();
+  redirect(href(locale, "/vault"));
+}
+
+/** Retention signal: the user pointed the camera at something. */
+export async function trackScanStartedAction(): Promise<void> {
+  const user = await requireUser();
+  await db.usageEvent.create({ data: { userId: user.id, type: "SCAN_STARTED" } });
+}

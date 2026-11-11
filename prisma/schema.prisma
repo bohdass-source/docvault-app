@@ -138,6 +138,9 @@ model ReminderLog {
   offsetDays Int
   expiresOn  DateTime @db.Date
   sentAt     DateTime @default(now())
+  /// True when no email went out for this lead time because a more urgent
+  /// reminder covered it (document added late, or a missed cron run).
+  skipped    Boolean  @default(false)
 
   @@unique([documentId, offsetDays, expiresOn])
   @@map("reminder_log")

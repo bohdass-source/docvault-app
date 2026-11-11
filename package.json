@@ -10,12 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "tsc --noEmit && eslint . --quiet && vitest run --passWithNoTests",
-    "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate dev",
+    "postinstall": "prisma generate && node scripts/copy-ocr-assets.mjs",
+    "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
+    "@phosphor-icons/react": "^2.1.10",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "better-auth": "^1.7.20",
@@ -30,6 +31,8 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",

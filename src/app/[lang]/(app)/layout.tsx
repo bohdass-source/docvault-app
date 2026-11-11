@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { signOutAction } from "@/actions/auth";
+import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/button";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { Wordmark } from "@/components/wordmark";
@@ -35,9 +36,13 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[lan
           </form>
         </div>
       </header>
-      <main id="content" className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8">
+      {/* Bottom padding keeps the last card clear of the floating tab bar. */}
+      <main id="content" className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-8 pb-24">
         {children}
       </main>
+      <Suspense fallback={null}>
+        <AppNav locale={locale} t={dict.app.nav} />
+      </Suspense>
     </>
   );
 }

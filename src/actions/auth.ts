@@ -58,8 +58,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     return { message: t.errors.generic, values };
   }
 
-  // Onboarding: straight to the first document.
-  redirect(href(locale, "/vault"));
+  // Onboarding is one step: straight to scanning the first document.
+  redirect(href(locale, "/scan"));
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {

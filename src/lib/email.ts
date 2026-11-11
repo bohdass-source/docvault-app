@@ -19,14 +19,19 @@ const resend = capabilities.email && env.RESEND_API_KEY ? new Resend(env.RESEND_
  * like password reset stay testable; in production nothing sensitive is
  * logged, only the fact that the message could not be sent.
  */
-export async function sendEmail({ to, subject, text, html }: Message): Promise<{ delivered: boolean }> {
+export async function sendEmail({
+  to,
+  subject,
+  text,
+  html,
+}: Message): Promise<{ delivered: boolean; simulated: boolean }> {
   if (!resend || !env.EMAIL_FROM) {
     if (env.NODE_ENV === "production") {
       console.error(`[email] Provider not configured. Message "${subject}" was not sent.`);
-    } else {
-      console.info(`\n[email:dev] To: ${to}\n[email:dev] Subject: ${subject}\n\n${text}\n`);
+      return { delivered: false, simulated: false };
     }
-    return { delivered: false };
+    console.info(`\n[email:dev] To: ${to}\n[email:dev] Subject: ${subject}\n\n${text}\n`);
+    return { delivered: false, simulated: true };
   }
 
   const { error } = await resend.emails.send({
@@ -40,5 +45,5 @@ export async function sendEmail({ to, subject, text, html }: Message): Promise<{
   if (error) {
     throw new Error(`Email send failed: ${error.message}`);
   }
-  return { delivered: true };
+  return { delivered: true, simulated: false };
 }
