@@ -7,6 +7,7 @@ import { trackScanStartedAction } from "@/actions/documents";
 import { Button, buttonClass } from "@/components/button";
 import { DocumentForm } from "@/components/document-form";
 import { FormMessage } from "@/components/field";
+import { InstallHint } from "@/components/install-hint";
 import type { Dictionary, Locale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { extractDocument, type Extraction } from "@/lib/extract";
@@ -121,6 +122,7 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
           </Button>
         </div>
         <p className="text-sm text-ink-faint">{t.privacy}</p>
+        <InstallHint text={t.installHint} />
       </div>
     );
   }

@@ -110,7 +110,10 @@ export async function createDocumentAction(
     ],
   });
 
-  revalidateVault();
+  // No revalidation here on purpose. It would re-render the scan screen
+  // this action was called from and reset it before the client has
+  // stored the photo and moved on. The vault is rendered per request, so
+  // the navigation that follows loads the new list anyway.
   return { ok: true, documentId: document.id };
 }
 

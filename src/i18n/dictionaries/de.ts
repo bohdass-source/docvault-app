@@ -97,6 +97,13 @@ export const de: Dictionary = {
       holderHint: "Optional. Zum Beispiel ein Kind oder ein Elternteil.",
       expiresOn: "Ablaufdatum",
     },
+    reminders: {
+      title: "Erinnerungen für dieses Dokument",
+      custom: "Für dieses Dokument einen eigenen Plan verwenden",
+      usingDefaults: "Folgt Ihrem Standardplan: {list} Tage vor Ablauf.",
+      dayOne: "1 Tag",
+      days: "{days} Tage",
+    },
     save: "Dokument speichern",
     saveChanges: "Änderungen speichern",
     saving: "Wird gespeichert",
@@ -143,6 +150,8 @@ export const de: Dictionary = {
       low: "Dieses Datum ist geschätzt: das späteste Datum auf der Seite. Bitte genau prüfen.",
       none: "Kein Ablaufdatum gefunden. Tragen Sie es unten ein.",
     },
+    installHint:
+      "Tipp: Legen Sie DocVault auf den Home Bildschirm. Ihr Handy löscht die hier gespeicherten Scans dann deutlich seltener.",
     retake: "Anderes Foto verwenden",
     photoAlt: "Foto des Dokuments",
     errors: {
@@ -230,6 +239,12 @@ export const de: Dictionary = {
     successPending: "Ihre Zahlung wird noch bestätigt. Laden Sie diese Seite gleich neu.",
     successInvalid: "Dieser Checkout Link gehört nicht zu Ihrem Konto.",
     backToPremium: "Zurück zu Premium",
+  },
+  error: {
+    title: "Das ließ sich nicht laden",
+    body: "Auf der Seite ist ein Fehler aufgetreten. Ihre Dokumente sind sicher. Versuchen Sie es noch einmal, und wenn es wieder passiert, in ein paar Minuten erneut.",
+    retry: "Noch einmal versuchen",
+    home: "Zurück zum Start",
   },
   notFound: {
     title: "Diese Seite liegt nicht im Tresor",

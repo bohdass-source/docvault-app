@@ -99,6 +99,13 @@ export const en = {
       holderHint: "Optional. For example a child or a parent.",
       expiresOn: "Expiry date",
     },
+    reminders: {
+      title: "Reminders for this document",
+      custom: "Use a different schedule for this document",
+      usingDefaults: "Follows your default schedule: {list} days before expiry.",
+      dayOne: "1 day",
+      days: "{days} days",
+    },
     save: "Save document",
     saveChanges: "Save changes",
     saving: "Saving",
@@ -145,6 +152,8 @@ export const en = {
       low: "This date is a guess: the latest date on the page. Check it carefully.",
       none: "No expiry date found. Enter it below.",
     },
+    installHint:
+      "Tip: add DocVault to your Home Screen. Your phone is then far less likely to clear the scans stored on this device.",
     retake: "Use a different photo",
     photoAlt: "Photo of the document",
     errors: {
@@ -232,6 +241,12 @@ export const en = {
     successPending: "Your payment is still being confirmed. Reload this page in a moment.",
     successInvalid: "This checkout link does not belong to your account.",
     backToPremium: "Back to Premium",
+  },
+  error: {
+    title: "That did not load",
+    body: "The page ran into a problem. Your documents are safe. Try again, and if it keeps happening, come back in a few minutes.",
+    retry: "Try again",
+    home: "Back to the start",
   },
   notFound: {
     title: "This page is not in the vault",

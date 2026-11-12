@@ -8,8 +8,10 @@ import {
 } from "@/actions/documents";
 import { Button } from "@/components/button";
 import { Field, FormMessage, inputClass } from "@/components/field";
+import { OffsetChips, toggleOffset } from "@/components/offset-chips";
 import type { Dictionary, Locale } from "@/i18n";
 import { documentTypes, isDocumentKind, type DocumentKind } from "@/lib/documents";
+import { fill } from "@/lib/format";
 import { useFormAction } from "@/lib/use-form-action";
 
 export type DocumentFormValues = {
@@ -29,11 +31,21 @@ type Props = {
   source?: "SCAN" | "MANUAL";
   /** Called once after a successful create, with the new document id. */
   onCreated?: (documentId: string) => void;
+  /** Edit mode: the account's default lead times and this document's own, if any. */
+  reminders?: { defaults: number[]; custom: number[] };
 };
 
 const emptyState: DocumentFormState = {};
 
-export function DocumentForm({ locale, t, initial, documentId, source = "MANUAL", onCreated }: Props) {
+export function DocumentForm({
+  locale,
+  t,
+  initial,
+  documentId,
+  source = "MANUAL",
+  onCreated,
+  reminders,
+}: Props) {
   const editing = Boolean(documentId);
   const [state, onSubmit, pending] = useFormAction(
     editing ? updateDocumentAction : createDocumentAction,
@@ -42,6 +54,10 @@ export function DocumentForm({ locale, t, initial, documentId, source = "MANUAL"
 
   const [type, setType] = useState<DocumentKind>(initial.type);
   const [title, setTitle] = useState(initial.title || t.types[initial.type]);
+  const [customSchedule, setCustomSchedule] = useState(Boolean(reminders && reminders.custom.length > 0));
+  const [offsets, setOffsets] = useState<number[]>(
+    reminders && reminders.custom.length > 0 ? reminders.custom : (reminders?.defaults ?? []),
+  );
 
   const createdId = state.documentId;
   useEffect(() => {
@@ -122,6 +138,36 @@ export function DocumentForm({ locale, t, initial, documentId, source = "MANUAL"
         className="figure"
         error={state.fieldErrors?.expiresOn}
       />
+
+      {reminders ? (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-sm font-medium text-ink">{t.reminders.title}</legend>
+          <label className="flex cursor-pointer items-center gap-3 text-sm text-ink-muted">
+            <input
+              type="checkbox"
+              name="customReminders"
+              checked={customSchedule}
+              onChange={(event) => setCustomSchedule(event.target.checked)}
+              className="h-4 w-4 accent-accent"
+            />
+            {t.reminders.custom}
+          </label>
+          {customSchedule ? (
+            <OffsetChips
+              selected={offsets}
+              onToggle={(days) => setOffsets((current) => toggleOffset(current, days))}
+              dayOne={t.reminders.dayOne}
+              days={t.reminders.days}
+            />
+          ) : (
+            <p className="text-sm text-ink-faint">
+              {fill(t.reminders.usingDefaults, {
+                list: [...reminders.defaults].sort((a, b) => b - a).join(", "),
+              })}
+            </p>
+          )}
+        </fieldset>
+      ) : null}
 
       <Button type="submit" pending={busy} pendingLabel={t.saving}>
         {editing ? t.saveChanges : t.save}

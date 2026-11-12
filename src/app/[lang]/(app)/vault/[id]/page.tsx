@@ -102,6 +102,7 @@ async function DocumentContent({ id, locale, dict }: { id: string; locale: Local
           t={dict.documents}
           documentId={document.id}
           source={document.source}
+          reminders={{ defaults: account.reminderOffsets, custom: document.reminderOffsets }}
           initial={{
             type: document.type,
             title: document.title,

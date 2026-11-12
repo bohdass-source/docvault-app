@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LegalLinks } from "@/components/legal-links";
 import { SettingsForm } from "@/components/settings-form";
 import { CardSkeleton } from "@/components/skeleton";
 import { getDictionary, resolveLocale, type Dictionary, type Locale } from "@/i18n";
@@ -33,6 +34,7 @@ async function SettingsContent({ locale, dict }: { locale: Locale; dict: Diction
         <p className="text-base text-ink">{account.name}</p>
         <p className="figure text-sm text-ink-muted">{account.email}</p>
       </section>
+      <LegalLinks locale={locale} />
     </div>
   );
 }

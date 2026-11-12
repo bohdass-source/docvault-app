@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { LegalLinks } from "@/components/legal-links";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { Wordmark } from "@/components/wordmark";
 import { getDictionary, resolveLocale, type Locale } from "@/i18n";
@@ -34,6 +35,9 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
       <main id="content" className="flex flex-1 flex-col items-center px-4 py-12">
         <div className="w-full max-w-sm">{children}</div>
       </main>
+      <footer className="flex justify-center px-4 pb-8">
+        <LegalLinks locale={locale} />
+      </footer>
       <Suspense fallback={null}>
         <RedirectIfSignedIn locale={locale} />
       </Suspense>
