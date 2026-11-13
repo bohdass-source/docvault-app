@@ -1,28 +1,32 @@
 "use client";
 
-import { CameraIcon, ImageIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { CameraIcon, FilePdfIcon, PencilSimpleIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { trackScanStartedAction } from "@/actions/documents";
+import { uploadDocumentFileAction } from "@/actions/files";
 import { Button, buttonClass } from "@/components/button";
 import { DocumentForm } from "@/components/document-form";
 import { FormMessage } from "@/components/field";
-import { InstallHint } from "@/components/install-hint";
 import type { Dictionary, Locale } from "@/i18n";
 import { href } from "@/i18n/config";
+import { ALLOWED_FILE_TYPES, MAX_FILE_BYTES } from "@/lib/documents";
 import { extractDocument, type Extraction } from "@/lib/extract";
 
 type Stage =
   | { name: "pick" }
   | { name: "reading"; progress: number }
-  | { name: "review"; extraction: Extraction | null; fromScan: boolean };
+  | { name: "review"; extraction: Extraction | null; fromFile: boolean };
 
-type Photo = { blob: Blob; url: string };
+/** The picked file. `url` is a local preview, present for images only. */
+type Picked = { blob: Blob; name: string; url: string | null; isPdf: boolean };
 
 type Props = {
   locale: Locale;
   t: Dictionary["scan"];
   documents: Dictionary["documents"];
+  files: Dictionary["files"];
+  folders: Array<{ id: string; name: string }>;
   /** Label for leaving the manual form, where there is no photo to replace. */
   backLabel: string;
 };
@@ -30,23 +34,40 @@ type Props = {
 const pickerFocus =
   "cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent";
 
-export function ScanFlow({ locale, t, documents, backLabel }: Props) {
+export function ScanFlow({ locale, t, documents, files, folders, backLabel }: Props) {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>({ name: "pick" });
-  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Free the preview when it is replaced or the screen is left.
-  const photoUrl = photo?.url;
+  const previewUrl = picked?.url;
   useEffect(() => {
     return () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [photoUrl]);
+  }, [previewUrl]);
 
   async function read(file: File) {
     setError(null);
-    setPhoto({ blob: file, url: URL.createObjectURL(file) });
+
+    if (!(ALLOWED_FILE_TYPES as readonly string[]).includes(file.type) && !file.type.startsWith("image/")) {
+      setError(files.errors.type);
+      return;
+    }
+
+    // PDFs are stored as they are. Reading dates from them is not supported yet.
+    if (file.type === "application/pdf") {
+      if (file.size > MAX_FILE_BYTES) {
+        setError(files.errors.tooLarge);
+        return;
+      }
+      setPicked({ blob: file, name: file.name, url: null, isPdf: true });
+      setStage({ name: "review", extraction: null, fromFile: true });
+      return;
+    }
+
+    setPicked({ blob: file, name: file.name, url: URL.createObjectURL(file), isPdf: false });
     setStage({ name: "reading", progress: 0 });
     void trackScanStartedAction();
 
@@ -54,16 +75,16 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
       const { recognizeDocument } = await import("@/lib/ocr");
       const result = await recognizeDocument(file, (progress) => setStage({ name: "reading", progress }));
       const extraction = extractDocument(result.text, { mrzText: result.mrzText });
-      setStage({ name: "review", extraction, fromScan: true });
+      setStage({ name: "review", extraction, fromFile: true });
     } catch (cause) {
       if (cause instanceof Error && cause.message === "unreadable-image") {
         setError(t.errors.unreadable);
-        setPhoto(null);
+        setPicked(null);
         setStage({ name: "pick" });
       } else {
         // OCR failed but the photo is fine: keep it and let the user type.
         setError(t.errors.failed);
-        setStage({ name: "review", extraction: null, fromScan: true });
+        setStage({ name: "review", extraction: null, fromFile: true });
       }
     }
   }
@@ -74,30 +95,38 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
     if (file) void read(file);
   }
 
-  const photoBlob = photo?.blob;
   const onCreated = useCallback(
     async (documentId: string) => {
-      if (photoBlob) {
+      if (picked) {
         try {
-          const [{ compressForStorage }, { saveScan, requestPersistence }] = await Promise.all([
-            import("@/lib/ocr"),
-            import("@/lib/local-vault"),
-          ]);
-          await saveScan(documentId, await compressForStorage(photoBlob));
-          void requestPersistence();
+          // Photos are downscaled first: readable, and a fraction of the camera file.
+          let upload: Blob = picked.blob;
+          let name = picked.name;
+          if (!picked.isPdf) {
+            const { compressForStorage } = await import("@/lib/ocr");
+            upload = await compressForStorage(picked.blob);
+            name = name.replace(/\.[^.]+$/, "") + ".jpg";
+          }
+          const formData = new FormData();
+          formData.set("locale", locale);
+          formData.set("documentId", documentId);
+          // The detail page is not open yet, so there is nothing to refresh.
+          formData.set("revalidate", "no");
+          formData.set("file", new File([upload], name, { type: upload.type }));
+          await uploadDocumentFileAction(formData);
         } catch {
-          // The document itself is saved. Losing the local copy of the
-          // photo must not block the user from reaching their vault.
+          // The document itself is saved. A failed upload must not strand
+          // the user here: the file can be added from the document page.
         }
       }
       router.push(href(locale, "/vault"));
     },
-    [photoBlob, router, locale],
+    [picked, router, locale],
   );
 
   function reset() {
     setError(null);
-    setPhoto(null);
+    setPicked(null);
     setStage({ name: "pick" });
   }
 
@@ -112,29 +141,33 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
             <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onPick} />
           </label>
           <label className={buttonClass("secondary", "md", pickerFocus)}>
-            <ImageIcon size={20} aria-hidden="true" />
+            <UploadSimpleIcon size={20} aria-hidden="true" />
             {t.chooseFile}
-            <input type="file" accept="image/*" className="sr-only" onChange={onPick} />
+            <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={onPick} />
           </label>
-          <Button variant="ghost" onClick={() => setStage({ name: "review", extraction: null, fromScan: false })}>
+          <Button variant="ghost" onClick={() => setStage({ name: "review", extraction: null, fromFile: false })}>
             <PencilSimpleIcon size={20} aria-hidden="true" />
             {t.manual}
           </Button>
         </div>
         <p className="text-sm text-ink-faint">{t.privacy}</p>
-        <InstallHint text={t.installHint} />
       </div>
     );
   }
 
-  const preview = photo ? (
-    // A local blob preview: next/image cannot optimise it and must not upload it.
+  const preview = picked?.url ? (
+    // A local blob preview: next/image cannot optimise it.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={photo.url}
+      src={picked.url}
       alt={t.photoAlt}
       className="max-h-48 w-full rounded-lg border border-line bg-surface-raised object-contain"
     />
+  ) : picked?.isPdf ? (
+    <div className="flex items-center gap-3 rounded-lg border border-line bg-surface-raised p-4">
+      <FilePdfIcon size={32} className="shrink-0 text-ink-muted" aria-hidden="true" />
+      <span className="min-w-0 truncate text-sm text-ink">{picked.name}</span>
+    </div>
   ) : null;
 
   if (stage.name === "reading") {
@@ -173,15 +206,18 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
       {error ? <FormMessage tone="error">{error}</FormMessage> : null}
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
         {preview}
-        {stage.fromScan && !error ? (
+        {picked?.isPdf ? (
+          <p className="text-sm text-ink-muted">{t.pdfNote}</p>
+        ) : stage.fromFile && !error ? (
           <FormMessage tone={confidence === "high" ? "success" : "error"}>{t.found[confidence]}</FormMessage>
-        ) : !stage.fromScan ? (
+        ) : !stage.fromFile ? (
           <p className="text-sm text-ink-muted">{t.manualLead}</p>
         ) : null}
         <DocumentForm
           locale={locale}
           t={documents}
-          source={stage.fromScan ? "SCAN" : "MANUAL"}
+          folders={folders}
+          source={stage.fromFile ? "SCAN" : "MANUAL"}
           initial={{
             type: extraction?.type ?? "OTHER",
             title: "",
@@ -192,7 +228,7 @@ export function ScanFlow({ locale, t, documents, backLabel }: Props) {
         />
       </div>
       <Button variant="ghost" onClick={reset}>
-        {stage.fromScan ? t.retake : backLabel}
+        {stage.fromFile ? t.retake : backLabel}
       </Button>
     </div>
   );

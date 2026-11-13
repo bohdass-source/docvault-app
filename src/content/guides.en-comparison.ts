@@ -25,9 +25,9 @@ export const comparisonEn: Guide = {
           ["Built for", "Notes, clippings and files of any kind", "Personal documents with an expiry date"],
           ["Scanning with the phone", "Yes", "Yes"],
           ["Reads the expiry date from the scan", "No, you note it yourself", "Yes, and you confirm it"],
-          ["Recognises the document type", "No", "Yes, 8 types"],
+          ["Recognises the document type", "No", "Yes, 9 kinds"],
           ["Reminders", "One per note, set by hand", "Three per document, set for you"],
-          ["Where scans are kept", "In your account in the cloud", "Only on your device, encrypted"],
+          ["Where scans are kept", "In your account in the cloud", "In your account, encrypted, with no public link"],
           ["Search inside documents", "Yes", "No"],
           ["Sharing with others", "Yes", "Not yet"],
         ],
@@ -42,7 +42,7 @@ export const comparisonEn: Guide = {
     {
       heading: "When DocVault is the better choice",
       paragraphs: [
-        "If what you want is to stop missing renewal dates for a household's passports, policies and warranties, the manual steps are where a general tool lets you down. DocVault reads the date from the photo, sets three reminders without being asked and sorts everything by what expires next. It also keeps the scan off any server.",
+        "If what you want is to stop missing renewal dates for a household's passports, policies and warranties, the manual steps are where a general tool lets you down. DocVault reads the date from the photo, sets three reminders without being asked and sorts everything by what expires next. The photo is read on your own device.",
       ],
     },
     {

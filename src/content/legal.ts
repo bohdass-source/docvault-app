@@ -41,19 +41,19 @@ export const legal: Record<Locale, LegalContent> = {
       title: "Privacy",
       description: "What DocVault stores about you, what it never receives and who processes it.",
       intro:
-        "DocVault is built so that as little as possible leaves your device. This page lists what is stored, where, and what is not stored at all.",
+        "This page lists what DocVault stores about you, where it is kept and who can reach it.",
       sections: [
         {
-          heading: "What never reaches us",
+          heading: "Your files",
           paragraphs: [
-            "Photos and scans of your documents. They are read by software running in your browser and stored in your browser's storage on your device, encrypted. They are not uploaded, and we cannot see or recover them.",
+            "Photos, scans and PDF files you attach are stored encrypted in our database. They have no public address: a file is released only to the signed in owner of the document. The text in a photo is read by software running in your browser and is not sent to a third party. Because the encryption key is held by the service, the operator could technically access a file. We do so only when you ask for help or the law requires it.",
           ],
         },
         {
           heading: "What we store",
           list: [
             "Your account: name, email address and a hash of your password. If you sign in with Google, the identifier Google gives us for your account.",
-            "Your documents: the name you give each one, its type, who it belongs to if you add that, its expiry date and your reminder settings.",
+            "Your documents: the name you give each one, its type, who it belongs to, its expiry date, your notes, folders, subscription prices and reminder settings.",
             "A log of the reminders sent to you, so you are not reminded twice.",
             "A small activity log: that a scan was started, a document was added or renewed, or a reminder was sent. It contains no document content.",
             "Your sessions: a sign in token, with the IP address and browser identification of the device that signed in.",
@@ -79,7 +79,7 @@ export const legal: Record<Locale, LegalContent> = {
         {
           heading: "How long we keep it",
           paragraphs: [
-            "Until you delete it. Deleting a document removes it and its reminder log. To delete your whole account, write to the address in the imprint and we remove the account and everything attached to it.",
+            "Until you delete it. Deleting a document removes it, its file and its reminder log. To delete your whole account, write to the address in the imprint and we remove the account and everything attached to it.",
           ],
         },
         {
@@ -143,19 +143,19 @@ export const legal: Record<Locale, LegalContent> = {
       title: "Datenschutz",
       description: "Was DocVault über Sie speichert, was es nie erhält und wer die Daten verarbeitet.",
       intro:
-        "DocVault ist so gebaut, dass möglichst wenig Ihr Gerät verlässt. Diese Seite führt auf, was gespeichert wird, wo, und was gar nicht gespeichert wird.",
+        "Diese Seite führt auf, was DocVault über Sie speichert, wo es liegt und wer darauf zugreifen kann.",
       sections: [
         {
-          heading: "Was nie bei uns ankommt",
+          heading: "Ihre Dateien",
           paragraphs: [
-            "Fotos und Scans Ihrer Dokumente. Sie werden von Software in Ihrem Browser gelesen und verschlüsselt im Speicher des Browsers auf Ihrem Gerät abgelegt. Sie werden nicht hochgeladen. Wir können sie weder einsehen noch wiederherstellen.",
+            "Fotos, Scans und PDF Dateien, die Sie anhängen, werden verschlüsselt in unserer Datenbank gespeichert. Sie haben keine öffentliche Adresse: Eine Datei wird nur an den angemeldeten Inhaber des Dokuments ausgegeben. Der Text eines Fotos wird von Software in Ihrem Browser gelesen und an keinen Dritten gesendet. Da der Schlüssel beim Dienst liegt, könnte der Betreiber technisch auf eine Datei zugreifen. Das geschieht nur, wenn Sie um Hilfe bitten oder das Gesetz es verlangt.",
           ],
         },
         {
           heading: "Was wir speichern",
           list: [
             "Ihr Konto: Name, E‑Mail Adresse und ein Hash Ihres Passworts. Bei der Anmeldung mit Google die Kennung, die Google uns für Ihr Konto mitteilt.",
-            "Ihre Dokumente: den Namen, den Sie vergeben, die Art, den Inhaber, falls Sie ihn angeben, das Ablaufdatum und Ihre Erinnerungseinstellungen.",
+            "Ihre Dokumente: den Namen, den Sie vergeben, die Art, den Inhaber, das Ablaufdatum, Ihre Notizen, Ordner, Abopreise und Erinnerungseinstellungen.",
             "Ein Protokoll der versendeten Erinnerungen, damit Sie nicht doppelt erinnert werden.",
             "Ein kleines Aktivitätsprotokoll: dass ein Scan gestartet, ein Dokument angelegt oder verlängert oder eine Erinnerung versendet wurde. Es enthält keine Dokumentinhalte.",
             "Ihre Sitzungen: ein Anmeldetoken mit IP Adresse und Browserkennung des angemeldeten Geräts.",
@@ -181,7 +181,7 @@ export const legal: Record<Locale, LegalContent> = {
         {
           heading: "Wie lange wir speichern",
           paragraphs: [
-            "Bis Sie löschen. Wenn Sie ein Dokument löschen, wird es samt Erinnerungsprotokoll entfernt. Um Ihr gesamtes Konto zu löschen, schreiben Sie an die Adresse im Impressum. Wir entfernen dann das Konto und alles, was dazugehört.",
+            "Bis Sie löschen. Wenn Sie ein Dokument löschen, wird es samt Datei und Erinnerungsprotokoll entfernt. Um Ihr gesamtes Konto zu löschen, schreiben Sie an die Adresse im Impressum. Wir entfernen dann das Konto und alles, was dazugehört.",
           ],
         },
         {

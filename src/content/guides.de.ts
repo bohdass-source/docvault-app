@@ -119,13 +119,13 @@ export const guidesDe: Record<GuideSlug, Guide> = {
         heading: "Wie DocVault es angeht",
         paragraphs: [
           "Sie fotografieren das Dokument. DocVault liest es auf Ihrem Gerät und ermittelt Art und Ablaufdatum. Bei Reisepass und Personalausweis wird die maschinenlesbare Zone gelesen und das Datum mit seiner Prüfziffer abgeglichen. Ein Lesefehler fällt so auf, statt gespeichert zu werden.",
-          "Sie bestätigen das Ergebnis, und drei Erinnerungen sind gesetzt: 90, 30 und 7 Tage vor Ablauf. Sie kommen per E‑Mail und erreichen Sie auch dann, wenn Sie die App nie wieder öffnen. Der Scan bleibt verschlüsselt auf Ihrem Handy. In Ihrem Konto liegen nur Name, Art, Inhaber und Datum.",
+          "Sie bestätigen das Ergebnis, und drei Erinnerungen sind gesetzt: 90, 30 und 7 Tage vor Ablauf. Sie kommen per E‑Mail und erreichen Sie auch dann, wenn Sie die App nie wieder öffnen. Der Scan wird verschlüsselt in Ihrem Konto gespeichert, damit Sie ihn am Handy und am Computer öffnen können.",
         ],
       },
       {
         heading: "Was DocVault nicht macht",
         paragraphs: [
-          "DocVault ist kein vollständiges Archiv. Es speichert keine PDFs in der Cloud, gibt keine Ordner frei und durchsucht keine Dokumentinhalte. Es behält ablaufende Dokumente im Blick und lässt den Scan auf Ihrem Gerät. Wenn Sie ein allgemeines Dateiarchiv brauchen, nutzen Sie weiter eines und überlassen Sie DocVault die Daten.",
+          "DocVault ist kein allgemeines Dateiarchiv. Es durchsucht keine Dokumentinhalte, gibt keine Ordner an andere frei und liest aus PDF Dateien noch keine Daten. Es behält ablaufende Dokumente im Blick, speichert zu jedem eine Datei und sortiert sie in Ihre eigenen Ordner.",
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const guidesDe: Record<GuideSlug, Guide> = {
       {
         question: "Ist es sicher, damit einen Reisepass zu scannen?",
         answer:
-          "Das Foto wird auf Ihrem Gerät verarbeitet und nur dort verschlüsselt gespeichert. Es wird nicht hochgeladen. In Ihrem Konto liegen Name, Art, Inhaber und Ablaufdatum des Dokuments.",
+          "Das Foto wird auf Ihrem Gerät gelesen, sein Text geht also an keinen Dritten. Die Datei wird danach verschlüsselt in Ihrem Konto gespeichert, ohne öffentlichen Link, und öffnet sich erst nach Ihrer Anmeldung.",
       },
       {
         question: "Funktioniert es ohne Internetverbindung?",
@@ -241,14 +241,14 @@ export const guidesDe: Record<GuideSlug, Guide> = {
         heading: "So funktioniert DocVault auf dem Mac",
         paragraphs: [
           "Öffnen Sie DocVault im Browser und melden Sie sich an. Sie sehen Ihre Dokumente, sortiert danach, was als Nächstes abläuft. Zum Hinzufügen tragen Sie die Angaben ein oder wählen ein Foto des Dokuments von Ihrem Mac. DocVault liest Art und Ablaufdatum aus dem Bild und setzt die Erinnerungen.",
-          "Gelesen werden Bilddateien wie JPEG und PNG. PDF Dateien werden noch nicht unterstützt.",
+          "Daten werden aus Bilddateien wie JPEG und PNG gelesen. Ein PDF können Sie ebenfalls anhängen, das Datum tragen Sie dann selbst ein.",
         ],
       },
       {
         heading: "Mit dem iPhone scannen, am Mac nachsehen",
         paragraphs: [
           "Am schnellsten kommt ein Dokument über die Handykamera hinein. Melden Sie sich auf beiden Geräten mit demselben Konto an, dann erscheinen Dokumentliste und Erinnerungen auch auf dem Mac.",
-          "Der Scan selbst bleibt auf dem iPhone, denn Scans liegen nur auf dem Gerät, das sie aufgenommen hat. Auf dem Mac sehen Sie Name, Inhaber und Datum, also das, was Sie zum Handeln brauchen.",
+          "Die Datei liegt verschlüsselt in Ihrem Konto. Der Scan vom iPhone öffnet sich deshalb auch am Mac, wo Sie ihn ansehen oder herunterladen können.",
         ],
       },
       {
@@ -273,7 +273,7 @@ export const guidesDe: Record<GuideSlug, Guide> = {
       {
         question: "Wird zwischen iPhone und Mac synchronisiert?",
         answer:
-          "Dokumentliste und Erinnerungen liegen in Ihrem Konto und erscheinen auf jedem Gerät, auf dem Sie sich anmelden. Scans bleiben auf dem Gerät, das sie aufgenommen hat.",
+          "Ja. Dokumente, ihre Dateien und Ihre Erinnerungen liegen in Ihrem Konto und erscheinen auf jedem Gerät, auf dem Sie sich anmelden.",
       },
       {
         question: "Welche Browser werden unterstützt?",
@@ -305,9 +305,9 @@ export const comparisonDe: Guide = {
           ["Gebaut für", "Notizen, Ausschnitte und Dateien aller Art", "Persönliche Dokumente mit Ablaufdatum"],
           ["Scannen mit dem Handy", "Ja", "Ja"],
           ["Liest das Ablaufdatum aus dem Scan", "Nein, Sie notieren es selbst", "Ja, und Sie bestätigen es"],
-          ["Erkennt die Dokumentart", "Nein", "Ja, 8 Arten"],
+          ["Erkennt die Dokumentart", "Nein", "Ja, 9 Arten"],
           ["Erinnerungen", "Eine pro Notiz, von Hand gesetzt", "Drei pro Dokument, automatisch gesetzt"],
-          ["Wo die Scans liegen", "In Ihrem Konto in der Cloud", "Nur auf Ihrem Gerät, verschlüsselt"],
+          ["Wo die Scans liegen", "In Ihrem Konto in der Cloud", "In Ihrem Konto, verschlüsselt, ohne öffentlichen Link"],
           ["Suche in Dokumenten", "Ja", "Nein"],
           ["Teilen mit anderen", "Ja", "Noch nicht"],
         ],
@@ -322,7 +322,7 @@ export const comparisonDe: Guide = {
     {
       heading: "Wann DocVault die bessere Wahl ist",
       paragraphs: [
-        "Wenn Sie vor allem keine Verlängerungsfristen für Pässe, Policen und Garantien des Haushalts mehr verpassen wollen, sind es die Handgriffe, an denen ein allgemeines Werkzeug scheitert. DocVault liest das Datum aus dem Foto, setzt ungefragt drei Erinnerungen und sortiert alles danach, was als Nächstes abläuft. Außerdem landet der Scan auf keinem Server.",
+        "Wenn Sie vor allem keine Verlängerungsfristen für Pässe, Policen und Garantien des Haushalts mehr verpassen wollen, sind es die Handgriffe, an denen ein allgemeines Werkzeug scheitert. DocVault liest das Datum aus dem Foto, setzt ungefragt drei Erinnerungen und sortiert alles danach, was als Nächstes abläuft. Das Lesen des Fotos passiert auf Ihrem Gerät.",
       ],
     },
     {

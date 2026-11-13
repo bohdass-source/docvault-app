@@ -28,3 +28,8 @@ export function formatDaysLeft(daysLeft: number, locale: Locale): string {
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
 }
+
+/** 999, "EUR" -> "9,99 €" / "€9.99". */
+export function formatMoney(cents: number, currency: string, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency }).format(cents / 100);
+}

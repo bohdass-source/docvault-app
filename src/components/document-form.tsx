@@ -10,7 +10,14 @@ import { Button } from "@/components/button";
 import { Field, FormMessage, inputClass } from "@/components/field";
 import { OffsetChips, toggleOffset } from "@/components/offset-chips";
 import type { Dictionary, Locale } from "@/i18n";
-import { documentTypes, isDocumentKind, type DocumentKind } from "@/lib/documents";
+import {
+  currencies,
+  documentTypes,
+  isDocumentKind,
+  recurrences,
+  type DocumentKind,
+  type RecurrenceKind,
+} from "@/lib/documents";
 import { fill } from "@/lib/format";
 import { useFormAction } from "@/lib/use-form-action";
 
@@ -20,12 +27,19 @@ export type DocumentFormValues = {
   holderName: string;
   /** ISO date or empty. */
   expiresOn: string;
+  notes?: string;
+  folderId?: string;
+  /** Decimal string such as "9.99", or empty. */
+  amount?: string;
+  currency?: string;
+  recurrence?: RecurrenceKind;
 };
 
 type Props = {
   locale: Locale;
   t: Dictionary["documents"];
   initial: DocumentFormValues;
+  folders: Array<{ id: string; name: string }>;
   /** Present when editing an existing document. */
   documentId?: string;
   source?: "SCAN" | "MANUAL";
@@ -41,6 +55,7 @@ export function DocumentForm({
   locale,
   t,
   initial,
+  folders,
   documentId,
   source = "MANUAL",
   onCreated,
@@ -72,9 +87,10 @@ export function DocumentForm({
   }
 
   const busy = pending || Boolean(createdId);
+  const isSubscription = type === "SUBSCRIPTION";
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="source" value={source} />
       {documentId ? <input type="hidden" name="id" value={documentId} /> : null}
@@ -130,7 +146,8 @@ export function DocumentForm({
       <Field
         name="expiresOn"
         type="date"
-        label={t.fields.expiresOn}
+        label={isSubscription ? t.fields.renewsOn : t.fields.expiresOn}
+        hint={isSubscription ? t.fields.renewsOnHint : undefined}
         defaultValue={initial.expiresOn}
         min="2000-01-01"
         max="2100-12-31"
@@ -138,6 +155,95 @@ export function DocumentForm({
         className="figure"
         error={state.fieldErrors?.expiresOn}
       />
+
+      {isSubscription ? (
+        <div className="grid grid-cols-2 gap-3">
+          <Field
+            name="amount"
+            label={t.fields.amount}
+            defaultValue={initial.amount ?? ""}
+            inputMode="decimal"
+            autoComplete="off"
+            className="figure"
+            error={state.fieldErrors?.amount}
+          />
+          <div className="flex flex-col gap-2">
+            <label htmlFor="field-currency" className="text-sm font-medium text-ink">
+              {t.fields.currency}
+            </label>
+            <select
+              id="field-currency"
+              name="currency"
+              defaultValue={initial.currency ?? "EUR"}
+              className={`${inputClass} figure`}
+            >
+              {currencies.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-span-2 flex flex-col gap-2">
+            <label htmlFor="field-recurrence" className="text-sm font-medium text-ink">
+              {t.fields.recurrence}
+            </label>
+            <select
+              id="field-recurrence"
+              name="recurrence"
+              defaultValue={initial.recurrence ?? "MONTHLY"}
+              className={inputClass}
+            >
+              {recurrences.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t.recurrences[kind]}
+                </option>
+              ))}
+            </select>
+            <p className="text-sm text-ink-faint">{t.fields.recurrenceHint}</p>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="field-folderId" className="text-sm font-medium text-ink">
+          {t.fields.folder}
+        </label>
+        <select
+          id="field-folderId"
+          name="folderId"
+          defaultValue={initial.folderId ?? ""}
+          className={inputClass}
+        >
+          <option value="">{t.fields.noFolder}</option>
+          {folders.map((folder) => (
+            <option key={folder.id} value={folder.id}>
+              {folder.name}
+            </option>
+          ))}
+        </select>
+        {folders.length === 0 ? <p className="text-sm text-ink-faint">{t.fields.folderHint}</p> : null}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="field-notes" className="text-sm font-medium text-ink">
+          {t.fields.notes}
+        </label>
+        <textarea
+          id="field-notes"
+          name="notes"
+          rows={3}
+          maxLength={2000}
+          defaultValue={initial.notes ?? ""}
+          aria-invalid={state.fieldErrors?.notes ? true : undefined}
+          className={inputClass}
+        />
+        {state.fieldErrors?.notes ? (
+          <p className="text-sm text-danger">{state.fieldErrors.notes}</p>
+        ) : (
+          <p className="text-sm text-ink-faint">{t.fields.notesHint}</p>
+        )}
+      </div>
 
       {reminders ? (
         <fieldset className="flex flex-col gap-3">

@@ -27,7 +27,7 @@ export function SettingsForm({
   const [language, setLanguage] = useState<Locale>(emailLocale);
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-6">
       <input type="hidden" name="locale" value={locale} />
 
       {state.message ? (

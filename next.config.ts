@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Uploads go through Server Actions. Files are capped at 4 MB in the action itself.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

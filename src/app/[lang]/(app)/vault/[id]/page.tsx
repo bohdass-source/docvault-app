@@ -5,12 +5,12 @@ import { Suspense } from "react";
 import { DeleteDocument } from "@/components/delete-document";
 import { DocumentForm } from "@/components/document-form";
 import { ExpiryBadge } from "@/components/expiry-badge";
-import { ScanPreview } from "@/components/scan-preview";
+import { DocumentFile } from "@/components/document-file";
 import { CardSkeleton } from "@/components/skeleton";
 import { getDictionary, type Dictionary, type Locale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { currentLocale } from "@/i18n/server";
-import { getAccount, getDocument } from "@/lib/data";
+import { getAccount, getDocument, listFolders } from "@/lib/data";
 import { daysUntil, toIsoDate, utcToday } from "@/lib/documents";
 import { fill, formatDate } from "@/lib/format";
 import { effectiveOffsets } from "@/lib/reminders";
@@ -28,7 +28,11 @@ const card = "flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6"
 
 async function DocumentContent({ id, locale, dict }: { id: string; locale: Locale; dict: Dictionary }) {
   const user = await requireUser(locale);
-  const [document, account] = await Promise.all([getDocument(user.id, id), getAccount(user.id)]);
+  const [document, account, folders] = await Promise.all([
+    getDocument(user.id, id),
+    getAccount(user.id),
+    listFolders(user.id),
+  ]);
   if (!document) notFound();
 
   const t = dict.detail;
@@ -82,16 +86,14 @@ async function DocumentContent({ id, locale, dict }: { id: string; locale: Local
       </section>
 
       <section className={card}>
-        <h2 className="label">{t.scanTitle}</h2>
-        {document.source === "SCAN" ? (
-          <ScanPreview
-            documentId={document.id}
-            alt={fill(t.scanAlt, { title: document.title })}
-            missingText={t.scanMissing}
-          />
-        ) : (
-          <p className="text-sm text-ink-muted">{t.scanNone}</p>
-        )}
+        <h2 className="label">{dict.files.title}</h2>
+        <DocumentFile
+          documentId={document.id}
+          locale={locale}
+          t={dict.files}
+          file={document.file}
+          alt={fill(t.fileAlt, { title: document.title })}
+        />
       </section>
 
       <section className={card}>
@@ -102,12 +104,18 @@ async function DocumentContent({ id, locale, dict }: { id: string; locale: Local
           t={dict.documents}
           documentId={document.id}
           source={document.source}
+          folders={folders.map(({ id: folderId, name }) => ({ id: folderId, name }))}
           reminders={{ defaults: account.reminderOffsets, custom: document.reminderOffsets }}
           initial={{
             type: document.type,
             title: document.title,
             holderName: document.holderName ?? "",
             expiresOn: toIsoDate(document.expiresOn),
+            notes: document.notes ?? "",
+            folderId: document.folderId ?? "",
+            amount: document.amountCents === null ? "" : (document.amountCents / 100).toFixed(2),
+            currency: document.currency ?? "EUR",
+            recurrence: document.recurrence,
           }}
         />
       </section>

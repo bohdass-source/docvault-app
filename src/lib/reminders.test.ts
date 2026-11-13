@@ -46,3 +46,22 @@ describe("dueReminder", () => {
     expect(dueReminder(-1, offsets, [])).toBeNull();
   });
 });
+
+describe("subscriptions", () => {
+  it("rolls a monthly renewal forward to the next future date", async () => {
+    const { rollForward } = await import("./documents");
+    const today = new Date("2026-11-13T00:00:00Z");
+    expect(rollForward(new Date("2026-08-31T00:00:00Z"), "MONTHLY", today).toISOString().slice(0, 10)).toBe("2026-11-30");
+    expect(rollForward(new Date("2025-03-01T00:00:00Z"), "YEARLY", today).toISOString().slice(0, 10)).toBe("2027-03-01");
+    expect(rollForward(new Date("2026-12-01T00:00:00Z"), "MONTHLY", today).toISOString().slice(0, 10)).toBe("2026-12-01");
+    expect(rollForward(new Date("2020-01-01T00:00:00Z"), "NONE", today).toISOString().slice(0, 10)).toBe("2020-01-01");
+  });
+
+  it("parses amounts typed with a comma or a point", async () => {
+    const { parseAmount, monthlyCents } = await import("./documents");
+    expect(parseAmount("9,99")).toBe(999);
+    expect(parseAmount("12")).toBe(1200);
+    expect(parseAmount("abc")).toBeNull();
+    expect(monthlyCents(12000, "YEARLY")).toBe(1000);
+  });
+});

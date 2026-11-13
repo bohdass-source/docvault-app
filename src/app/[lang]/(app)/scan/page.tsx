@@ -5,7 +5,7 @@ import { ScanFlow } from "@/components/scan-flow";
 import { CardSkeleton } from "@/components/skeleton";
 import { getDictionary, resolveLocale, type Dictionary, type Locale } from "@/i18n";
 import { href } from "@/i18n/config";
-import { countDocuments, getAccount } from "@/lib/data";
+import { countDocuments, getAccount, listFolders } from "@/lib/data";
 import { FREE_DOCUMENT_LIMIT, isPremium } from "@/lib/documents";
 import { requireUser } from "@/lib/session";
 
@@ -18,7 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function ScanContent({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const user = await requireUser(locale);
-  const [account, count] = await Promise.all([getAccount(user.id), countDocuments(user.id)]);
+  const [account, count, folders] = await Promise.all([
+    getAccount(user.id),
+    countDocuments(user.id),
+    listFolders(user.id),
+  ]);
   const t = dict.scan;
 
   // Mirrors the server-side limit in createDocumentAction, so a full
@@ -33,7 +37,16 @@ async function ScanContent({ locale, dict }: { locale: Locale; dict: Dictionary 
     );
   }
 
-  return <ScanFlow locale={locale} t={t} documents={dict.documents} backLabel={dict.common.back} />;
+  return (
+    <ScanFlow
+      locale={locale}
+      t={t}
+      documents={dict.documents}
+      files={dict.files}
+      folders={folders.map(({ id, name }) => ({ id, name }))}
+      backLabel={dict.common.back}
+    />
+  );
 }
 
 export default async function ScanPage({ params }: Props) {

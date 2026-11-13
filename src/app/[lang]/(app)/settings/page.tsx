@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { FolderManager } from "@/components/folder-manager";
 import { LegalLinks } from "@/components/legal-links";
 import { SettingsForm } from "@/components/settings-form";
 import { CardSkeleton } from "@/components/skeleton";
 import { getDictionary, resolveLocale, type Dictionary, type Locale } from "@/i18n";
 import { defaultLocale, hasLocale } from "@/i18n/config";
-import { getAccount } from "@/lib/data";
+import { getAccount, listFolders } from "@/lib/data";
 import { requireUser } from "@/lib/session";
 
 type Props = PageProps<"/[lang]/settings">;
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function SettingsContent({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const user = await requireUser(locale);
-  const account = await getAccount(user.id);
+  const [account, folders] = await Promise.all([getAccount(user.id), listFolders(user.id)]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -27,6 +28,13 @@ async function SettingsContent({ locale, dict }: { locale: Locale; dict: Diction
           t={dict.settings}
           offsets={account.reminderOffsets}
           emailLocale={hasLocale(account.locale) ? account.locale : defaultLocale}
+        />
+      </section>
+      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
+        <FolderManager
+          locale={locale}
+          t={dict.folders}
+          folders={folders.map((folder) => ({ id: folder.id, name: folder.name, count: folder._count.documents }))}
         />
       </section>
       <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-6">

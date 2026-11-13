@@ -18,7 +18,19 @@ export async function listDocuments(userId: string) {
   return db.document.findMany({
     where: { userId, archivedAt: null },
     orderBy: [{ expiresOn: "asc" }, { createdAt: "asc" }],
-    select: { id: true, type: true, title: true, holderName: true, expiresOn: true },
+    select: {
+      id: true,
+      type: true,
+      title: true,
+      holderName: true,
+      expiresOn: true,
+      createdAt: true,
+      amountCents: true,
+      currency: true,
+      recurrence: true,
+      folder: { select: { id: true, name: true } },
+      file: { select: { id: true } },
+    },
   });
 }
 
@@ -37,7 +49,13 @@ export async function getDocument(userId: string, id: string) {
       expiresOn: true,
       reminderOffsets: true,
       source: true,
+      notes: true,
+      folderId: true,
+      amountCents: true,
+      currency: true,
+      recurrence: true,
       createdAt: true,
+      file: { select: { name: true, mimeType: true, size: true } },
       reminders: { select: { offsetDays: true, expiresOn: true, sentAt: true, skipped: true } },
     },
   });
@@ -51,5 +69,13 @@ export async function getBilling(userId: string) {
       stripeCustomerId: true,
       subscription: { select: { status: true, currentPeriodEnd: true, cancelAtPeriodEnd: true } },
     },
+  });
+}
+
+export async function listFolders(userId: string) {
+  return db.folder.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, _count: { select: { documents: true } } },
   });
 }

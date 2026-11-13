@@ -1,6 +1,6 @@
 "use client";
 
-import { CameraIcon, GearSixIcon, VaultIcon } from "@phosphor-icons/react";
+import { ChartBarIcon, GearSixIcon, PlusCircleIcon, VaultIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Dictionary, Locale } from "@/i18n";
@@ -12,7 +12,8 @@ export function AppNav({ locale, t }: { locale: Locale; t: Dictionary["app"]["na
 
   const items = [
     { path: "/vault", label: t.vault, Icon: VaultIcon },
-    { path: "/scan", label: t.scan, Icon: CameraIcon },
+    { path: "/scan", label: t.scan, Icon: PlusCircleIcon },
+    { path: "/stats", label: t.stats, Icon: ChartBarIcon },
     { path: "/settings", label: t.settings, Icon: GearSixIcon },
   ] as const;
 
@@ -30,7 +31,7 @@ export function AppNav({ locale, t }: { locale: Locale; t: Dictionary["app"]["na
             href={target}
             aria-current={active ? "page" : undefined}
             className={
-              "flex flex-1 flex-col items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium " +
+              "flex flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium " +
               "transition-colors duration-300 ease-settle motion-safe:active:scale-[0.98] " +
               (active ? "bg-surface-hover text-ink" : "text-ink-muted hover:text-ink")
             }

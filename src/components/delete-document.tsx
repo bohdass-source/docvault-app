@@ -33,10 +33,6 @@ export function DeleteDocument({
     <form
       action={deleteDocumentAction}
       className="flex flex-wrap gap-3"
-      onSubmit={() => {
-        // Remove this device's copy of the scan along with the record.
-        void import("@/lib/local-vault").then(({ deleteScan }) => deleteScan(documentId)).catch(() => {});
-      }}
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="id" value={documentId} />

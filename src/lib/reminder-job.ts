@@ -2,7 +2,7 @@ import "server-only";
 import { getDictionary } from "@/i18n";
 import { defaultLocale, hasLocale, href, type Locale } from "@/i18n/config";
 import { db } from "@/lib/db";
-import { daysUntil, utcToday } from "@/lib/documents";
+import { daysUntil, rollForward, utcToday } from "@/lib/documents";
 import { sendEmail } from "@/lib/email";
 import { appUrl } from "@/lib/env";
 import { fill, formatDate, formatDaysLeft } from "@/lib/format";
@@ -94,6 +94,20 @@ export type ReminderRunResult = {
 export async function sendDueReminders(now: Date = new Date()): Promise<ReminderRunResult> {
   const today = utcToday(now);
   const horizon = new Date(today.getTime() + HORIZON_DAYS * DAY_MS);
+
+  // Recurring subscriptions whose renewal date has passed move on to
+  // their next period, so they keep producing reminders without the user
+  // touching them.
+  const lapsed = await db.document.findMany({
+    where: { archivedAt: null, recurrence: { not: "NONE" }, expiresOn: { lt: today } },
+    select: { id: true, expiresOn: true, recurrence: true },
+  });
+  for (const item of lapsed) {
+    await db.document.update({
+      where: { id: item.id },
+      data: { expiresOn: rollForward(item.expiresOn, item.recurrence, today) },
+    });
+  }
 
   const documents = await db.document.findMany({
     where: { archivedAt: null, expiresOn: { gte: today, lte: horizon } },

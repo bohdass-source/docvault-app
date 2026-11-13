@@ -23,6 +23,11 @@ const schema = z
     BETTER_AUTH_SECRET: z
       .string({ error: "BETTER_AUTH_SECRET is required (generate with: openssl rand -base64 32)" })
       .min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
+    FILE_ENCRYPTION_KEY: z
+      .string({ error: "FILE_ENCRYPTION_KEY is required (generate with: openssl rand -base64 32)" })
+      .refine((value) => Buffer.from(value, "base64").length === 32, {
+        message: "FILE_ENCRYPTION_KEY must be 32 bytes, base64 encoded",
+      }),
     NEXT_PUBLIC_APP_URL: z.url({
       error: "NEXT_PUBLIC_APP_URL is required (for example http://localhost:3000)",
     }),

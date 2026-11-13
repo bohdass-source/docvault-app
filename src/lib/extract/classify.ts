@@ -56,6 +56,14 @@ const SIGNALS: Record<Exclude<DocumentKind, "OTHER">, Signal[]> = {
     [/\breceipt\b/i, 1],
     [/\brechnung\b/i, 1],
   ],
+  SUBSCRIPTION: [
+    [/\bsubscription\b/i, 4],
+    [/\babonnement\b/i, 4],
+    [/\babo\b/i, 3],
+    [/\bmembership\b/i, 3],
+    [/\bmitgliedschaft\b/i, 3],
+    [/\b(?:billed|charged) (?:monthly|annually|yearly)\b/i, 3],
+  ],
   VEHICLE: [
     [/\bzulassungsbescheinigung\b/i, 5],
     [/\bfahrzeugschein\b/i, 5],

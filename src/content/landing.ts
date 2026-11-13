@@ -62,8 +62,8 @@ export const landing: Record<Locale, LandingContent> = {
           body: "Add documents for your partner, children and parents and note who each one belongs to. The list is sorted by what expires next.",
         },
         {
-          title: "Scans never leave your phone",
-          body: "The photo is read on your device and stored there, encrypted. Your account holds only the name, the type, the owner and the date.",
+          title: "Open it on any of your devices",
+          body: "The photo is read on your phone, then stored encrypted in your account. Open it later on your phone or your computer, download it or replace it.",
         },
         {
           title: "Renewed means reset",
@@ -86,8 +86,8 @@ export const landing: Record<Locale, LandingContent> = {
       items: [
         { figure: "90 · 30 · 7", caption: "days before expiry you get an email" },
         { figure: "5", caption: "documents on the free plan" },
-        { figure: "0", caption: "scans uploaded to our servers" },
-        { figure: "8", caption: "document types recognised" },
+        { figure: "0", caption: "files with a public link" },
+        { figure: "9", caption: "kinds of documents and subscriptions" },
       ],
     },
     faq: {
@@ -100,9 +100,9 @@ export const landing: Record<Locale, LandingContent> = {
             "Yes, for up to 5 documents, including scanning and email reminders. Premium removes the limit. You do not need a card to start.",
         },
         {
-          question: "Where are my scans stored?",
+          question: "Where are my files stored?",
           answer:
-            "Only on the device that took the photo, encrypted in the browser's storage. They are never uploaded. Your account stores the document's name, type, owner and expiry date, because the reminder needs them.",
+            "In your account, encrypted, on servers in Germany. There are no public links: a file opens only after you sign in. The photo is read on your device, and the text in it is not sent to any third party.",
         },
         {
           question: "What if the date is read wrong?",
@@ -112,7 +112,7 @@ export const landing: Record<Locale, LandingContent> = {
         {
           question: "Which documents can I track?",
           answer:
-            "Passports, ID cards, driving licences, visas and residence permits, insurance policies, warranties and vehicle papers. Anything else with an end date fits under Other.",
+            "Passports, ID cards, driving licences, visas and residence permits, insurance policies, warranties, vehicle papers and subscriptions. Anything else with an end date fits under Other.",
         },
         {
           question: "How do the reminders reach me?",
@@ -132,7 +132,7 @@ export const landing: Record<Locale, LandingContent> = {
         {
           question: "What happens when I change phones?",
           answer:
-            "Your document list and reminders are in your account and follow you. The scans stay on the old device because they are stored only there. An encrypted backup is planned.",
+            "Nothing changes. Sign in on the new phone and your documents, files and reminders are there.",
         },
         {
           question: "Can I cancel Premium?",
@@ -193,8 +193,8 @@ export const landing: Record<Locale, LandingContent> = {
           body: "Legen Sie Dokumente für Partner, Kinder und Eltern an und vermerken Sie, wem sie gehören. Die Liste zeigt zuerst, was als Nächstes abläuft.",
         },
         {
-          title: "Scans verlassen Ihr Handy nie",
-          body: "Das Foto wird auf Ihrem Gerät gelesen und dort verschlüsselt gespeichert. In Ihrem Konto liegen nur Name, Art, Inhaber und Datum.",
+          title: "Auf jedem Ihrer Geräte öffnen",
+          body: "Das Foto wird auf Ihrem Handy gelesen und dann verschlüsselt in Ihrem Konto gespeichert. Öffnen Sie es später am Handy oder am Computer, laden Sie es herunter oder ersetzen Sie es.",
         },
         {
           title: "Verlängert heißt neu gestartet",
@@ -217,8 +217,8 @@ export const landing: Record<Locale, LandingContent> = {
       items: [
         { figure: "90 · 30 · 7", caption: "Tage vor Ablauf erhalten Sie eine E‑Mail" },
         { figure: "5", caption: "Dokumente im kostenlosen Tarif" },
-        { figure: "0", caption: "Scans auf unseren Servern" },
-        { figure: "8", caption: "erkannte Dokumentarten" },
+        { figure: "0", caption: "Dateien mit öffentlichem Link" },
+        { figure: "9", caption: "Arten von Dokumenten und Abos" },
       ],
     },
     faq: {
@@ -231,9 +231,9 @@ export const landing: Record<Locale, LandingContent> = {
             "Ja, für bis zu 5 Dokumente, einschließlich Scannen und Erinnerungen per E‑Mail. Premium hebt die Grenze auf. Zum Start brauchen Sie keine Karte.",
         },
         {
-          question: "Wo werden meine Scans gespeichert?",
+          question: "Wo werden meine Dateien gespeichert?",
           answer:
-            "Nur auf dem Gerät, das das Foto aufgenommen hat, verschlüsselt im Speicher des Browsers. Sie werden nie hochgeladen. In Ihrem Konto liegen Name, Art, Inhaber und Ablaufdatum des Dokuments, weil die Erinnerung sie braucht.",
+            "In Ihrem Konto, verschlüsselt, auf Servern in Deutschland. Öffentliche Links gibt es nicht: Eine Datei öffnet sich erst nach Ihrer Anmeldung. Das Foto wird auf Ihrem Gerät gelesen, sein Text geht an keinen Dritten.",
         },
         {
           question: "Was, wenn das Datum falsch gelesen wird?",
@@ -243,7 +243,7 @@ export const landing: Record<Locale, LandingContent> = {
         {
           question: "Welche Dokumente kann ich verwalten?",
           answer:
-            "Reisepässe, Personalausweise, Führerscheine, Visa und Aufenthaltstitel, Versicherungen, Garantien und Fahrzeugpapiere. Alles andere mit einem Enddatum passt unter Sonstiges.",
+            "Reisepässe, Personalausweise, Führerscheine, Visa und Aufenthaltstitel, Versicherungen, Garantien, Fahrzeugpapiere und Abos. Alles andere mit einem Enddatum passt unter Sonstiges.",
         },
         {
           question: "Wie erreichen mich die Erinnerungen?",
@@ -263,7 +263,7 @@ export const landing: Record<Locale, LandingContent> = {
         {
           question: "Was passiert, wenn ich das Handy wechsle?",
           answer:
-            "Ihre Dokumentliste und die Erinnerungen liegen in Ihrem Konto und ziehen mit um. Die Scans bleiben auf dem alten Gerät, weil sie nur dort gespeichert sind. Ein verschlüsseltes Backup ist geplant.",
+            "Nichts ändert sich. Melden Sie sich auf dem neuen Handy an, und Dokumente, Dateien und Erinnerungen sind da.",
         },
         {
           question: "Kann ich Premium kündigen?",

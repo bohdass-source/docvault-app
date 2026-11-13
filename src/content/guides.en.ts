@@ -119,13 +119,13 @@ export const guidesEn: Record<GuideSlug, Guide> = {
         heading: "How DocVault approaches it",
         paragraphs: [
           "You take a photo of the document. DocVault reads it on your device and works out the type and the expiry date. On passports and ID cards it reads the machine readable zone and checks the date against its control digit, so a misread is caught rather than saved.",
-          "You confirm the result, and three reminders are set: 90, 30 and 7 days before expiry. They arrive by email, so they reach you even if you never open the app again. The scan stays on your phone, encrypted. Your account holds only the name, the type, the owner and the date.",
+          "You confirm the result, and three reminders are set: 90, 30 and 7 days before expiry. They arrive by email, so they reach you even if you never open the app again. The scan is stored encrypted in your account, so you can open it on your phone and your computer.",
         ],
       },
       {
         heading: "What DocVault does not do",
         paragraphs: [
-          "DocVault is not a full archive. It does not store PDFs in the cloud, share folders or search inside documents. It tracks documents that expire and keeps the scan on your device. If you need a general file archive, keep using one, and let DocVault watch the dates.",
+          "DocVault is not a general file archive. It does not search inside documents or share folders with other people, and it does not read dates from PDF files yet. It tracks documents that expire, keeps one file with each of them and sorts them into your own folders.",
         ],
       },
     ],
@@ -138,7 +138,7 @@ export const guidesEn: Record<GuideSlug, Guide> = {
       {
         question: "Is it safe to scan a passport with it?",
         answer:
-          "The photo is processed on your device and stored only there, encrypted. It is not uploaded. Your account stores the document's name, type, owner and expiry date.",
+          "The photo is read on your device, so its text is not sent to a third party. The file is then stored encrypted in your account, without a public link, and opens only after you sign in.",
       },
       {
         question: "Does it work without a connection?",
@@ -241,14 +241,14 @@ export const guidesEn: Record<GuideSlug, Guide> = {
         heading: "How DocVault works on a Mac",
         paragraphs: [
           "Open DocVault in your browser and sign in. You see your documents sorted by what expires next. To add one, type in the details or choose a photo of the document from your Mac. DocVault reads the type and the expiry date from the image and sets the reminders.",
-          "It reads image files such as JPEG and PNG. PDF files are not supported yet.",
+          "Dates are read from image files such as JPEG and PNG. You can attach a PDF as well, and then enter the date yourself.",
         ],
       },
       {
         heading: "Scan with your iPhone, check on your Mac",
         paragraphs: [
           "The quickest way to add a document is the phone camera. Sign in to the same account on both devices, and the document list and the reminders appear on the Mac as well.",
-          "The scan itself stays on the iPhone, because scans are stored only on the device that took them. On the Mac you see the name, the owner and the date, which is what you need to act.",
+          "The file is stored encrypted in your account, so the scan taken on the iPhone opens on the Mac as well, where you can view or download it.",
         ],
       },
       {
@@ -273,7 +273,7 @@ export const guidesEn: Record<GuideSlug, Guide> = {
       {
         question: "Does it sync between iPhone and Mac?",
         answer:
-          "Your document list and reminders are in your account and appear on every device you sign in on. Scans stay on the device that took them.",
+          "Yes. Your documents, their files and your reminders are in your account and appear on every device you sign in on.",
       },
       {
         question: "Which browsers are supported?",

@@ -31,6 +31,7 @@ model User {
   sessions     Session[]
   accounts     Account[]
   documents    Document[]
+  folders      Folder[]
   subscription Subscription?
   usageEvents  UsageEvent[]
 
@@ -96,6 +97,7 @@ enum DocumentType {
   INSURANCE
   WARRANTY
   VEHICLE
+  SUBSCRIPTION
   OTHER
 }
 
@@ -104,8 +106,28 @@ enum DocumentSource {
   MANUAL
 }
 
-/// Metadata only. The scanned image never reaches the server: it stays
-/// encrypted in the browser's IndexedDB, keyed by this row's id.
+/// How a recurring item moves forward once its date has passed.
+enum Recurrence {
+  NONE
+  MONTHLY
+  YEARLY
+}
+
+/// A user's own grouping for documents.
+model Folder {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime   @default(now())
+  documents Document[]
+
+  @@unique([userId, name])
+  @@map("folder")
+}
+
+/// A tracked document or subscription. The attached file, if any, is
+/// stored encrypted in DocumentFile.
 model Document {
   id         String         @id @default(cuid())
   userId     String
@@ -114,18 +136,46 @@ model Document {
   title      String
   /// Who the document belongs to (self, spouse, child, parent).
   holderName String?
+  /// Expiry date. For a recurring subscription: the next renewal date.
   expiresOn  DateTime       @db.Date
   /// Per-document override. Empty means "use the user's defaults".
   reminderOffsets Int[]     @default([])
   source     DocumentSource @default(MANUAL)
+  notes      String?
+  folderId   String?
+  folder     Folder?        @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  /// Subscriptions: what one period costs, in the smallest currency unit.
+  amountCents Int?
+  currency    String?
+  recurrence  Recurrence    @default(NONE)
   archivedAt DateTime?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
   reminders ReminderLog[]
+  file      DocumentFile?
 
   @@index([userId, expiresOn])
   @@map("document")
+}
+
+/// The scan or uploaded file of a document. `data` holds
+/// iv (12 bytes) + auth tag (16 bytes) + AES-256-GCM ciphertext, encrypted
+/// with the server's FILE_ENCRYPTION_KEY. There is no public URL: bytes
+/// leave the database only through a Server Action that checks ownership.
+model DocumentFile {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     String
+  name       String
+  mimeType   String
+  size       Int
+  data       Bytes
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@map("document_file")
 }
 
 /// One row per reminder that went out. The unique key makes the cron
