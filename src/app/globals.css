@@ -8,31 +8,37 @@
 :root {
   color-scheme: dark;
 
+  /*
+   * Palette: #0E0B1D, #2A1E4D, #5A3B8C, #8B7CC7, #C9C2E3, #3A3A52.
+   * The two surface steps and the text tones between those are mixed
+   * from the palette so cards, borders and labels stay distinguishable.
+   */
+
   /* Surfaces: flat, no gradients */
-  --canvas: #131209;
-  --surface: #181818;
-  --surface-raised: #1f1f1f;
-  --surface-hover: #272727;
-  --line: #313131;
+  --canvas: #0e0b1d;
+  --surface: #17122e;
+  --surface-raised: #201840;
+  --surface-hover: #2a1e4d;
+  --line: #3a3a52;
 
   /* Text */
-  --ink: #f4f1e8;
-  --ink-muted: #a9a595;
-  --ink-faint: #7b786d;
+  --ink: #f1eefa;
+  --ink-muted: #c9c2e3;
+  --ink-faint: #9089b0;
 
-  /* Action */
-  --accent: #c8f169;
-  --accent-hover: #d7f78e;
-  --on-accent: #131209;
+  /* Action: dark text on the light violet button, 6:1 contrast */
+  --accent: #8b7cc7;
+  --accent-hover: #c9c2e3;
+  --on-accent: #0e0b1d;
 
   /* Expiry urgency */
-  --ok: #6fcf97;
+  --ok: #7fd6a4;
   --warn: #f2c14e;
-  --danger: #f2705a;
+  --danger: #ff8a75;
 
   /* Hero heading gradient stops (text only) */
   --hero-from: #ffffff;
-  --hero-to: #9b9b9b;
+  --hero-to: #a99fd6;
 }
 
 @theme inline {
