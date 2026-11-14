@@ -14,6 +14,8 @@ export const en = {
     signIn: "Sign in",
     signUp: "Create account",
     signOut: "Sign out",
+    theme: "Colour theme",
+    themes: { rose: "Rose", violet: "Violet", blue: "Blue", green: "Green", indigo: "Indigo", brown: "Brown" },
     language: "Language",
     back: "Back",
     save: "Save",

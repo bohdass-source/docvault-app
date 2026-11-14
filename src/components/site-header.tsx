@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/button";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { ThemePicker } from "@/components/theme-picker";
 import { Wordmark } from "@/components/wordmark";
 import type { Dictionary, Locale } from "@/i18n";
 import { href } from "@/i18n/config";
@@ -38,6 +39,9 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
             <AccountLink locale={locale} dict={dict} />
           </Suspense>
         </div>
+      </div>
+      <div className="mx-auto mt-2 flex max-w-3xl justify-end px-2">
+        <ThemePicker label={dict.common.theme} names={dict.common.themes} />
       </div>
     </header>
   );

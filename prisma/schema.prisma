@@ -27,6 +27,8 @@ model User {
   reminderOffsets  Int[]     @default([90, 30, 7])
   /// Language for reminder emails: "en" or "de".
   locale           String    @default("en")
+  /// Colour theme of the interface, one of the names in src/lib/themes.ts.
+  theme            String    @default("indigo")
 
   sessions     Session[]
   accounts     Account[]

@@ -8,32 +8,104 @@
 :root {
   color-scheme: dark;
 
-  /* Surfaces: flat, no gradients */
-  --canvas: #131209;
-  --surface: #181818;
-  --surface-raised: #1f1f1f;
-  --surface-hover: #272727;
-  --line: #313131;
+  /*
+   * Theme source colours. Each theme sets these six and nothing else.
+   * The default (no data-theme attribute) is indigo.
+   */
+  --p-dark: #0b0f1a;
+  --p-mid: #1e1b4b;
+  --p-accent: #8b7cf6;
+  --p-accent-hover: #c7c1ff;
+  --p-on-accent: #0b0f1a;
+  --p-light: #f5f7ff;
 
-  /* Text */
-  --ink: #f4f1e8;
-  --ink-muted: #a9a595;
-  --ink-faint: #7b786d;
+  /* Everything the interface uses is derived from the six above. */
+  --canvas: var(--p-dark);
+  --surface: color-mix(in oklab, var(--p-dark) 80%, var(--p-mid));
+  --surface-raised: color-mix(in oklab, var(--p-dark) 58%, var(--p-mid));
+  --surface-hover: color-mix(in oklab, var(--p-dark) 34%, var(--p-mid));
+  --line: color-mix(in oklab, var(--p-mid) 72%, var(--p-light));
 
-  /* Action */
-  --accent: #c8f169;
-  --accent-hover: #d7f78e;
-  --on-accent: #131209;
+  --ink: var(--p-light);
+  --ink-muted: color-mix(in oklab, var(--p-light) 72%, var(--p-dark));
+  --ink-faint: color-mix(in oklab, var(--p-light) 54%, var(--p-dark));
 
-  /* Expiry urgency */
-  --ok: #6fcf97;
+  --accent: var(--p-accent);
+  --accent-hover: var(--p-accent-hover);
+  --on-accent: var(--p-on-accent);
+
+  /* Expiry urgency: the same in every theme, so red always means urgent. */
+  --ok: #7fd6a4;
   --warn: #f2c14e;
-  --danger: #f2705a;
+  --danger: #ff8a75;
 
   /* Hero heading gradient stops (text only) */
-  --hero-from: #ffffff;
-  --hero-to: #9b9b9b;
+  --hero-from: var(--p-light);
+  --hero-to: color-mix(in oklab, var(--p-light) 62%, var(--p-dark));
 }
+
+/* The six palettes, taken from the supplied colour cards. */
+[data-theme="rose"] {
+  --p-dark: #2d0a1e;
+  --p-mid: #6a1e3b;
+  --p-accent: #e97da6;
+  --p-accent-hover: #ffc9b9;
+  --p-on-accent: #2d0a1e;
+  --p-light: #fff3e6;
+}
+
+[data-theme="violet"] {
+  --p-dark: #00010d;
+  --p-mid: #2d0140;
+  --p-accent: #a305a6;
+  --p-accent-hover: #c019c4;
+  --p-on-accent: #ffffff;
+  --p-light: #f6ebf7;
+}
+
+[data-theme="blue"] {
+  --p-dark: #000521;
+  --p-mid: #011f65;
+  --p-accent: #2078cf;
+  --p-accent-hover: #3d8fe0;
+  --p-on-accent: #ffffff;
+  --p-light: #eaf2ff;
+}
+
+[data-theme="green"] {
+  --p-dark: #0f2a1d;
+  --p-mid: #375534;
+  --p-accent: #aec3b0;
+  --p-accent-hover: #e3eed4;
+  --p-on-accent: #0f2a1d;
+  --p-light: #e3eed4;
+}
+
+[data-theme="indigo"] {
+  --p-dark: #0b0f1a;
+  --p-mid: #1e1b4b;
+  --p-accent: #8b7cf6;
+  --p-accent-hover: #c7c1ff;
+  --p-on-accent: #0b0f1a;
+  --p-light: #f5f7ff;
+}
+
+[data-theme="brown"] {
+  --p-dark: #3b2a1f;
+  --p-mid: #6f4e37;
+  --p-accent: #d4b996;
+  --p-accent-hover: #ede3d4;
+  --p-on-accent: #3b2a1f;
+  --p-light: #fff9f0;
+}
+
+/* Swatches for the theme picker: each shows its own theme's accent on its own canvas. */
+.theme-swatch[data-swatch="rose"] { --swatch: #e97da6; --swatch-ring: #6a1e3b; }
+.theme-swatch[data-swatch="violet"] { --swatch: #a305a6; --swatch-ring: #2d0140; }
+.theme-swatch[data-swatch="blue"] { --swatch: #2078cf; --swatch-ring: #011f65; }
+.theme-swatch[data-swatch="green"] { --swatch: #6b9071; --swatch-ring: #375534; }
+.theme-swatch[data-swatch="indigo"] { --swatch: #5046e5; --swatch-ring: #1e1b4b; }
+.theme-swatch[data-swatch="brown"] { --swatch: #b08968; --swatch-ring: #6f4e37; }
 
 @theme inline {
   --color-canvas: var(--canvas);

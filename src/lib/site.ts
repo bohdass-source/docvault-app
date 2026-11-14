@@ -8,10 +8,10 @@ export const siteName = "DocVault";
  * mirrored here. The source of truth for the UI stays in globals.css.
  */
 export const brand = {
-  canvas: "#131209",
-  ink: "#f4f1e8",
-  inkMuted: "#a9a595",
-  accent: "#c8f169",
+  canvas: "#0b0f1a",
+  ink: "#f5f7ff",
+  inkMuted: "#b4b8cc",
+  accent: "#8b7cf6",
 } as const;
 
 /** Guide pages, one per search intent. Same slug in every language. */
