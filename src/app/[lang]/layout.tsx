@@ -4,8 +4,6 @@ import "../globals.css";
 import { getDictionary, resolveLocale } from "@/i18n";
 import { locales } from "@/i18n/config";
 import { metadataBase } from "@/lib/metadata";
-import { brand } from "@/lib/site";
-import { themeBootScript } from "@/lib/themes";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -39,7 +37,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: brand.canvas,
+  themeColor: "#131209",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -52,15 +50,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = getDictionary(locale);
 
   return (
-    // The boot script sets data-theme before React loads, so the attribute differs from the server HTML on purpose.
     <html
       lang={locale}
-      suppressHydrationWarning
       className={`${fraunces.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
-      </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {/* Scroll effects start hidden or muted. Without JavaScript nothing would ever reveal them. */}
         <noscript>

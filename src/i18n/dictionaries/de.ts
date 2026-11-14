@@ -12,8 +12,6 @@ export const de: Dictionary = {
     signIn: "Anmelden",
     signUp: "Konto erstellen",
     signOut: "Abmelden",
-    theme: "Farbschema",
-    themes: { rose: "Rosé", violet: "Violett", blue: "Blau", green: "Grün", indigo: "Indigo", brown: "Braun" },
     language: "Sprache",
     back: "Zurück",
     save: "Speichern",

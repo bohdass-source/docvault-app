@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LegalLinks } from "@/components/legal-links";
 import { LocaleSwitch } from "@/components/locale-switch";
-import { ThemePicker } from "@/components/theme-picker";
 import { Wordmark } from "@/components/wordmark";
 import { getDictionary, resolveLocale, type Locale } from "@/i18n";
 import { href } from "@/i18n/config";
@@ -33,9 +32,6 @@ export default async function AuthLayout({ children, params }: LayoutProps<"/[la
           <LocaleSwitch current={locale} label={dict.common.language} />
         </Suspense>
       </header>
-      <div className="flex justify-end px-4">
-        <ThemePicker label={dict.common.theme} names={dict.common.themes} />
-      </div>
       <main id="content" className="flex flex-1 flex-col items-center px-4 py-12">
         <div className="w-full max-w-sm">{children}</div>
       </main>
