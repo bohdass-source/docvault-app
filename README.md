@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DocVault
 
-## Getting Started
+Expiry reminders for a household's documents. Take a photo of a passport, an insurance policy or a warranty: DocVault reads the type and the expiry date on the device, files it, and emails you 90, 30 and 7 days before it runs out.
 
-First, run the development server:
+Mobile first web app, in English and German.
+
+## What it does
+
+- **Scan.** The photo is read in the browser with an OCR engine compiled to WebAssembly. Passports and ID cards are read from the machine readable zone, and the expiry date is checked against its control digit. Other documents are read from the date printed next to an expiry label. Every result is shown for confirmation before it is saved.
+- **Vault.** Documents sorted by what expires next, grouped by type or by your own folders, with notes and one attached file each (photo, scan or PDF).
+- **Subscriptions.** Price, currency and a monthly or yearly renewal date that moves forward by itself.
+- **Reminders.** A daily job sends one digest email per user. Lead times are adjustable per account and per document. Runs are idempotent and catch up after a missed day.
+- **Overview.** What is urgent, what expires in the next twelve months, what subscriptions cost per month.
+- **Account.** Email confirmation, password reset and change, export of all data as one file, self-service deletion.
+
+## Privacy
+
+- Every query is scoped to the signed in user. One account cannot read another account's documents, files or folders.
+- Files are stored encrypted (AES-256-GCM) and have no public address. They are released only to the owner of the document, through a server action that checks ownership.
+- The text in a photo is read on the device and is not sent to any third party.
+- The encryption key is held by the service, which is what makes password reset by email possible. The operator could technically read a file. The privacy notice in the app says so.
+
+## Stack
+
+Next.js 16 (App Router, Server Components, Server Actions, cache components), TypeScript, Tailwind CSS 4, Prisma 7 with Postgres on Neon, Better Auth, Resend, Stripe (prepared, not active), Tesseract.js, Vitest. Deploys to Vercel.
+
+## Run it locally
+
+Requires Node 24 or newer and a Postgres database (a free Neon project works).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local`. The app refuses to start without `DATABASE_URL`, `BETTER_AUTH_SECRET`, `FILE_ENCRYPTION_KEY` and `NEXT_PUBLIC_APP_URL`. Everything else is optional: without Resend, emails are printed to the server console, so sign up, confirmation and password reset still work locally.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:migrate
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000.
 
-## Learn More
+### Demo data
 
-To learn more about Next.js, take a look at the following resources:
+Add `DEMO_EMAIL` and `DEMO_PASSWORD` to `.env.local`, then:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run db:seed-demo
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This creates (or recreates) one account with twelve sample documents, three folders and three subscriptions. Use it for local testing and screenshots only. A public deployment should not share one account between visitors, because they would see each other's uploads.
 
-## Deploy on Vercel
+### Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run check
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Type check, lint and unit tests (date extraction, machine readable zone, reminder scheduling, subscription renewal).
+
+## Not built yet
+
+- Payments and the 14 day trial (Stripe code is in place but switched off)
+- An assistant that answers from the user's own documents
+- Native iOS and Android apps
+- Reading dates from PDF files
+- Sharing a vault with family members

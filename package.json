@@ -12,7 +12,8 @@
     "check": "tsc --noEmit && eslint . --quiet && vitest run --passWithNoTests",
     "postinstall": "prisma generate && node scripts/copy-ocr-assets.mjs",
     "db:migrate": "prisma migrate dev && prisma generate",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "db:seed-demo": "node scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
