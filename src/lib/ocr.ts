@@ -13,6 +13,8 @@ export type OcrResult = {
   mrzText: string;
 };
 
+import { stretch, stretchBounds } from "@/lib/contrast";
+
 const MAX_SIDE = 2200;
 const MRZ_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<";
 
@@ -31,11 +33,14 @@ function draw(bitmap: ImageBitmap, maxSide: number): HTMLCanvasElement {
   canvas.height = Math.round(bitmap.height * scale);
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("canvas-unavailable");
+  // Transparent pixels would turn black in the greyscale pass; paper is white.
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 
-/** Greyscale plus a contrast stretch: flattens coloured backgrounds and security patterns. */
+/** Greyscale plus a contrast stretch (see contrast.ts): flattens coloured backgrounds and security patterns. */
 function enhance(canvas: HTMLCanvasElement): void {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return;
@@ -49,22 +54,9 @@ function enhance(canvas: HTMLCanvasElement): void {
     histogram[grey] = (histogram[grey] ?? 0) + 1;
   }
 
-  // Stretch between the 2nd and 98th percentile so glare does not set the range.
-  const total = data.length / 4;
-  let low = 0;
-  let high = 255;
-  for (let sum = 0; low < 255; low += 1) {
-    sum += histogram[low] ?? 0;
-    if (sum > total * 0.02) break;
-  }
-  for (let sum = 0; high > 0; high -= 1) {
-    sum += histogram[high] ?? 0;
-    if (sum > total * 0.02) break;
-  }
-  const range = Math.max(1, high - low);
-
+  const bounds = stretchBounds(histogram);
   for (let i = 0; i < data.length; i += 4) {
-    const value = Math.max(0, Math.min(255, (((data[i] ?? 0) - low) * 255) / range));
+    const value = stretch(data[i] ?? 0, bounds);
     data[i] = value;
     data[i + 1] = value;
     data[i + 2] = value;

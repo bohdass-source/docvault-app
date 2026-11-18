@@ -125,7 +125,7 @@ export const guidesEn: Record<GuideSlug, Guide> = {
       {
         heading: "What DocVault does not do",
         paragraphs: [
-          "DocVault is not a general file archive. It does not search inside documents or share folders with other people, and it does not read dates from PDF files yet. It tracks documents that expire, keeps one file with each of them and sorts them into your own folders.",
+          "DocVault is not a general file archive. It does not search inside documents or share folders with other people, It tracks documents that expire, keeps one file with each of them and sorts them into your own folders.",
         ],
       },
     ],
@@ -241,7 +241,7 @@ export const guidesEn: Record<GuideSlug, Guide> = {
         heading: "How DocVault works on a Mac",
         paragraphs: [
           "Open DocVault in your browser and sign in. You see your documents sorted by what expires next. To add one, type in the details or choose a photo of the document from your Mac. DocVault reads the type and the expiry date from the image and sets the reminders.",
-          "Dates are read from image files such as JPEG and PNG. You can attach a PDF as well, and then enter the date yourself.",
+          "Dates are read from photos and from PDF files, including scanned PDFs, all on your Mac.",
         ],
       },
       {

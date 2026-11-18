@@ -240,12 +240,12 @@ export const de: Dictionary = {
       low: "Dieses Datum ist geschätzt: das späteste Datum auf der Seite. Bitte genau prüfen.",
       none: "Kein Ablaufdatum gefunden. Tragen Sie es unten ein.",
     },
-    pdfNote: "PDF angehängt. Aus PDF Dateien werden Daten noch nicht gelesen, tragen Sie sie bitte unten ein.",
     retake: "Anderes Foto verwenden",
     photoAlt: "Foto des Dokuments",
     errors: {
       unreadable: "Dieses Bild ließ sich nicht öffnen. Versuchen Sie ein Foto als JPEG oder PNG.",
       failed: "Das Lesen ist fehlgeschlagen. Sie können die Angaben von Hand eintragen.",
+      unreadablePdf: "Dieses PDF ließ sich nicht öffnen. Es ist vielleicht beschädigt oder mit einem Passwort geschützt.",
     },
     limitTitle: "Ihr kostenloser Tresor ist voll",
     limitBody:

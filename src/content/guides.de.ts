@@ -125,7 +125,7 @@ export const guidesDe: Record<GuideSlug, Guide> = {
       {
         heading: "Was DocVault nicht macht",
         paragraphs: [
-          "DocVault ist kein allgemeines Dateiarchiv. Es durchsucht keine Dokumentinhalte, gibt keine Ordner an andere frei und liest aus PDF Dateien noch keine Daten. Es behält ablaufende Dokumente im Blick, speichert zu jedem eine Datei und sortiert sie in Ihre eigenen Ordner.",
+          "DocVault ist kein allgemeines Dateiarchiv. Es durchsucht keine Dokumentinhalte, gibt keine Ordner an andere frei Es behält ablaufende Dokumente im Blick, speichert zu jedem eine Datei und sortiert sie in Ihre eigenen Ordner.",
         ],
       },
     ],
@@ -241,7 +241,7 @@ export const guidesDe: Record<GuideSlug, Guide> = {
         heading: "So funktioniert DocVault auf dem Mac",
         paragraphs: [
           "Öffnen Sie DocVault im Browser und melden Sie sich an. Sie sehen Ihre Dokumente, sortiert danach, was als Nächstes abläuft. Zum Hinzufügen tragen Sie die Angaben ein oder wählen ein Foto des Dokuments von Ihrem Mac. DocVault liest Art und Ablaufdatum aus dem Bild und setzt die Erinnerungen.",
-          "Daten werden aus Bilddateien wie JPEG und PNG gelesen. Ein PDF können Sie ebenfalls anhängen, das Datum tragen Sie dann selbst ein.",
+          "Daten werden aus Fotos und aus PDF Dateien gelesen, auch aus gescannten PDFs, direkt auf Ihrem Mac.",
         ],
       },
       {

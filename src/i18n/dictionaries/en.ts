@@ -242,12 +242,12 @@ export const en = {
       low: "This date is a guess: the latest date on the page. Check it carefully.",
       none: "No expiry date found. Enter it below.",
     },
-    pdfNote: "PDF attached. Dates are not read from PDF files yet, so enter them below.",
     retake: "Use a different photo",
     photoAlt: "Photo of the document",
     errors: {
       unreadable: "This image could not be opened. Try a JPEG or PNG photo.",
       failed: "Reading failed. You can still enter the details by hand.",
+      unreadablePdf: "This PDF could not be opened. It may be damaged or protected by a password.",
     },
     limitTitle: "Your free vault is full",
     limitBody:

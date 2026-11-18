@@ -6,7 +6,7 @@ Mobile first web app, in English and German.
 
 ## What it does
 
-- **Scan.** The photo is read in the browser with an OCR engine compiled to WebAssembly. Passports and ID cards are read from the machine readable zone, and the expiry date is checked against its control digit. Other documents are read from the date printed next to an expiry label. Every result is shown for confirmation before it is saved.
+- **Scan.** A photo or PDF is read in the browser: PDFs by their text layer, scanned PDFs and photos by an OCR engine compiled to WebAssembly. Passports and ID cards are read from the machine readable zone, and the expiry date is checked against its control digit. Other documents are read from the date printed next to an expiry label. Every result is shown for confirmation before it is saved.
 - **Vault.** Documents sorted by what expires next, grouped by type or by your own folders, with notes and one attached file each (photo, scan or PDF).
 - **Subscriptions.** Price, currency and a monthly or yearly renewal date that moves forward by itself.
 - **Reminders.** A daily job sends one digest email per user. Lead times are adjustable per account and per document. Runs are idempotent and catch up after a missed day.
@@ -65,5 +65,4 @@ Type check, lint and unit tests (date extraction, machine readable zone, reminde
 - Payments and the 14 day trial (Stripe code is in place but switched off)
 - An assistant that answers from the user's own documents
 - Native iOS and Android apps
-- Reading dates from PDF files
 - Sharing a vault with family members

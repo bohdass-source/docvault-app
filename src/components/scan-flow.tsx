@@ -56,14 +56,31 @@ export function ScanFlow({ locale, t, documents, files, folders, backLabel }: Pr
       return;
     }
 
-    // PDFs are stored as they are. Reading dates from them is not supported yet.
+    if (file.size > MAX_FILE_BYTES && file.type === "application/pdf") {
+      setError(files.errors.tooLarge);
+      return;
+    }
+
+    // PDFs: the text layer is read directly; a scanned PDF goes through OCR.
     if (file.type === "application/pdf") {
-      if (file.size > MAX_FILE_BYTES) {
-        setError(files.errors.tooLarge);
-        return;
-      }
       setPicked({ blob: file, name: file.name, url: null, isPdf: true });
-      setStage({ name: "review", extraction: null, fromFile: true });
+      setStage({ name: "reading", progress: 0 });
+      void trackScanStartedAction();
+      try {
+        const { readPdf } = await import("@/lib/pdf");
+        const result = await readPdf(file, (progress) => setStage({ name: "reading", progress }));
+        const extraction = extractDocument(result.text, { mrzText: result.mrzText });
+        setStage({ name: "review", extraction, fromFile: true });
+      } catch (cause) {
+        if (cause instanceof Error && cause.message === "unreadable-pdf") {
+          setError(t.errors.unreadablePdf);
+          setPicked(null);
+          setStage({ name: "pick" });
+        } else {
+          setError(t.errors.failed);
+          setStage({ name: "review", extraction: null, fromFile: true });
+        }
+      }
       return;
     }
 
@@ -206,9 +223,7 @@ export function ScanFlow({ locale, t, documents, files, folders, backLabel }: Pr
       {error ? <FormMessage tone="error">{error}</FormMessage> : null}
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
         {preview}
-        {picked?.isPdf ? (
-          <p className="text-sm text-ink-muted">{t.pdfNote}</p>
-        ) : stage.fromFile && !error ? (
+        {stage.fromFile && !error ? (
           <FormMessage tone={confidence === "high" ? "success" : "error"}>{t.found[confidence]}</FormMessage>
         ) : !stage.fromFile ? (
           <p className="text-sm text-ink-muted">{t.manualLead}</p>
