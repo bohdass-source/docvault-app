@@ -24,5 +24,9 @@ export function useFormAction<State>(
     startTransition(() => dispatch(formData));
   }
 
-  return [state, onSubmit, pending] as const;
+  // `dispatch` doubles as the form's `action`. Before the page has
+  // hydrated, the browser submits straight to the Server Action, so a
+  // form sent on a slow connection is never lost. After hydration,
+  // onSubmit runs first and its preventDefault keeps that path unused.
+  return [state, onSubmit, pending, dispatch] as const;
 }

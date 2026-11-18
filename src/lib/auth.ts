@@ -13,6 +13,11 @@ const google =
     ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
     : null;
 
+function userLocale(user: unknown) {
+  const stored = (user as { locale?: string | null }).locale;
+  return hasLocale(stored) ? stored : defaultLocale;
+}
+
 export const auth = betterAuth({
   appName: "DocVault",
   baseURL: appUrl,
@@ -23,17 +28,29 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    autoSignIn: true,
+    // A new account can only sign in after confirming its address, so
+    // nobody can open an account in someone else's name.
+    requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
-      const stored = (user as { locale?: string | null }).locale;
-      const locale = hasLocale(stored) ? stored : defaultLocale;
-      const t = getDictionary(locale).auth.emailReset;
+      const t = getDictionary(userLocale(user)).auth.emailReset;
       await sendEmail({
         to: user.email,
         subject: t.subject,
         text: t.body.replace("{url}", url),
       });
+    },
+  },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    // An unverified user who tries to sign in gets a fresh link.
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60 * 24,
+    sendVerificationEmail: async ({ user, url }) => {
+      const t = getDictionary(userLocale(user)).auth.emailVerify;
+      await sendEmail({ to: user.email, subject: t.subject, text: t.body.replace("{url}", url) });
     },
   },
 
@@ -46,6 +63,9 @@ export const auth = betterAuth({
       // Language for emails. Set from the sign-up page's locale.
       locale: { type: "string", required: false, defaultValue: defaultLocale, input: true },
     },
+    // Account deletion from the settings, confirmed with the password.
+    // Documents, files, folders and logs go with it through cascading deletes.
+    deleteUser: { enabled: true },
   },
 
   // Must stay last: lets auth.api.* set cookies when called from Server Actions.

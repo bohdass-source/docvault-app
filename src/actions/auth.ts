@@ -43,7 +43,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
   try {
     await auth.api.signUpEmail({
-      body: { ...parsed.data, locale },
+      // Where the confirmation link lands once the address is verified.
+      body: { ...parsed.data, locale, callbackURL: href(locale, "/scan") },
       headers: await headers(),
     });
   } catch (error) {
@@ -58,8 +59,8 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     return { message: t.errors.generic, values };
   }
 
-  // Onboarding is one step: straight to scanning the first document.
-  redirect(href(locale, "/scan"));
+  // No session yet: the account opens once the address is confirmed.
+  redirect(href(locale, "/check-email"));
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -76,10 +77,17 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   }
 
   try {
-    await auth.api.signInEmail({ body: parsed.data, headers: await headers() });
+    // callbackURL is where a fresh confirmation link lands if the address is not verified yet.
+    await auth.api.signInEmail({
+      body: { ...parsed.data, callbackURL: href(locale, "/vault") },
+      headers: await headers(),
+    });
   } catch (error) {
     const code = errorCode(error);
     if (code === null) throw error;
+    // The password was right but the address is not confirmed yet.
+    // Better Auth has just sent a fresh link.
+    if (code === "EMAIL_NOT_VERIFIED") return { message: t.errors.emailNotVerified, values };
     // One message for every credential failure: never reveal which part was wrong.
     return { message: t.errors.invalidCredentials, values };
   }

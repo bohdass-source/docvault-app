@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 import { appUrl } from "@/lib/env";
 
-const privateSections = ["vault", "scan", "settings", "stats", "sign-in", "sign-up", "forgot-password", "reset-password"];
+const privateSections = ["vault", "scan", "settings", "stats", "sign-in", "sign-up", "forgot-password", "reset-password", "check-email"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

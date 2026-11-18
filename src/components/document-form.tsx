@@ -62,7 +62,7 @@ export function DocumentForm({
   reminders,
 }: Props) {
   const editing = Boolean(documentId);
-  const [state, onSubmit, pending] = useFormAction(
+  const [state, onSubmit, pending, action] = useFormAction(
     editing ? updateDocumentAction : createDocumentAction,
     emptyState,
   );
@@ -90,7 +90,7 @@ export function DocumentForm({
   const isSubscription = type === "SUBSCRIPTION";
 
   return (
-    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="source" value={source} />
       {documentId ? <input type="hidden" name="id" value={documentId} /> : null}

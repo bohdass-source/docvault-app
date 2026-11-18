@@ -79,7 +79,7 @@ export const legal: Record<Locale, LegalContent> = {
         {
           heading: "How long we keep it",
           paragraphs: [
-            "Until you delete it. Deleting a document removes it, its file and its reminder log. To delete your whole account, write to the address in the imprint and we remove the account and everything attached to it.",
+            "Until you delete it. Deleting a document removes it, its file and its reminder log. To delete your whole account, use Delete account in the settings. The account and everything attached to it are removed at once. In the same place you can download all your data as one file.",
           ],
         },
         {
@@ -181,7 +181,7 @@ export const legal: Record<Locale, LegalContent> = {
         {
           heading: "Wie lange wir speichern",
           paragraphs: [
-            "Bis Sie löschen. Wenn Sie ein Dokument löschen, wird es samt Datei und Erinnerungsprotokoll entfernt. Um Ihr gesamtes Konto zu löschen, schreiben Sie an die Adresse im Impressum. Wir entfernen dann das Konto und alles, was dazugehört.",
+            "Bis Sie löschen. Wenn Sie ein Dokument löschen, wird es samt Datei und Erinnerungsprotokoll entfernt. Um Ihr gesamtes Konto zu löschen, nutzen Sie in den Einstellungen Konto löschen. Das Konto und alles, was dazugehört, wird sofort entfernt. An derselben Stelle können Sie alle Ihre Daten als eine Datei herunterladen.",
           ],
         },
         {

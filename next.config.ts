@@ -1,14 +1,42 @@
 import type { NextConfig } from "next";
 
+// Tooling config, read at build time; the app itself reads env only through src/lib/env.ts.
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Content Security Policy. Everything loads from this origin: no CDN,
+ * no third-party scripts, no framing.
+ *
+ * - 'unsafe-inline' for scripts: Next streams its page data in inline
+ *   scripts, and the per-request nonce that would avoid this forces
+ *   every page to render dynamically. External scripts stay blocked.
+ * - 'wasm-unsafe-eval' and blob: workers: the on-device OCR engine.
+ * - 'unsafe-eval' only in development, for React's dev tooling.
+ * - form-action lists Google and Stripe because a Server Action that
+ *   starts sign-in or checkout ends in a redirect to them.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "form-action 'self' https://accounts.google.com https://checkout.stripe.com https://billing.stripe.com",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  // Baseline hardening for every response. A Content Security Policy is
-  // not set here yet: the on-device OCR needs WebAssembly and a worker,
-  // so a policy has to be written and tested against the scan flow.
+  // Baseline hardening for every response.
   async headers() {
     return [
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

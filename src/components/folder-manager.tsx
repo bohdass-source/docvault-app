@@ -18,7 +18,7 @@ export function FolderManager({
   t: Dictionary["folders"];
   folders: Array<{ id: string; name: string; count: number }>;
 }) {
-  const [state, onSubmit, pending] = useFormAction(createFolderAction, emptyFormState);
+  const [state, onSubmit, pending, action] = useFormAction(createFolderAction, emptyFormState);
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,7 +51,7 @@ export function FolderManager({
         </ul>
       )}
 
-      <form method="post" onSubmit={onSubmit} className="flex flex-col gap-3" key={state.ok ? folders.length : "form"}>
+      <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3" key={state.ok ? folders.length : "form"}>
         <input type="hidden" name="locale" value={locale} />
         {state.message ? (
           <FormMessage tone={state.ok ? "success" : "error"}>{state.message}</FormMessage>

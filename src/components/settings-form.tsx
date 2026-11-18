@@ -21,13 +21,13 @@ export function SettingsForm({
   offsets: number[];
   emailLocale: Locale;
 }) {
-  const [state, onSubmit, pending] = useFormAction(updateSettingsAction, emptyFormState);
+  const [state, onSubmit, pending, action] = useFormAction(updateSettingsAction, emptyFormState);
 
   const [selected, setSelected] = useState<number[]>(offsets);
   const [language, setLanguage] = useState<Locale>(emailLocale);
 
   return (
-    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-6">
       <input type="hidden" name="locale" value={locale} />
 
       {state.message ? (
