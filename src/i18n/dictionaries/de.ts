@@ -363,6 +363,17 @@ export const de: Dictionary = {
       generic: "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.",
     },
   },
+  notifications: {
+    title: "Benachrichtigungen",
+    intro: "Alles, was bald Ihre Aufmerksamkeit braucht, das Dringendste zuerst. Mit denselben Vorlaufzeiten wie Ihre Erinnerungs‑E‑Mails.",
+    unread: "{count} neu",
+    expiresOn: "Läuft ab am {date}",
+    paymentOn: "Nächste Zahlung am {date}",
+    expiredOn: "Abgelaufen am {date}",
+    emptyTitle: "Alles ruhig",
+    emptyBody: "Noch nichts hat einen Erinnerungstermin erreicht. Sobald ein Dokument bald abläuft, erscheint es hier und die Glocke zeigt eine Zahl.",
+    settingsCta: "Vorlaufzeiten ändern",
+  },
   assistant: {
     title: "Assistent",
     assistantName: "Assistent",

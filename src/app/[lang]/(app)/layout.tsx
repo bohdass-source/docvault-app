@@ -4,6 +4,7 @@ import { signOutAction } from "@/actions/auth";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/button";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { BellLink, NotificationBell } from "@/components/notification-bell";
 import { Wordmark } from "@/components/wordmark";
 import { getDictionary, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
@@ -25,6 +26,9 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[lan
       <header className="flex items-center justify-between gap-4 px-4 py-4">
         <Wordmark href={href(locale, "/vault")} />
         <div className="flex items-center gap-2">
+          <Suspense fallback={<BellLink locale={locale} label={dict.notifications.title} />}>
+            <NotificationBell locale={locale} label={dict.notifications.title} unreadLabel={dict.notifications.unread} />
+          </Suspense>
           <Suspense fallback={null}>
             <LocaleSwitch current={locale} label={dict.common.language} />
           </Suspense>

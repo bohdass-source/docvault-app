@@ -365,6 +365,17 @@ export const en = {
       generic: "That did not work. Try again in a moment.",
     },
   },
+  notifications: {
+    title: "Notifications",
+    intro: "Everything that needs your attention soon, most urgent first. The same lead times as your reminder emails.",
+    unread: "{count} new",
+    expiresOn: "Expires on {date}",
+    paymentOn: "Next payment on {date}",
+    expiredOn: "Expired on {date}",
+    emptyTitle: "All quiet",
+    emptyBody: "Nothing reaches a reminder date yet. When a document gets close to expiring, it shows up here and the bell shows a number.",
+    settingsCta: "Change lead times",
+  },
   assistant: {
     title: "Assistant",
     assistantName: "Assistant",

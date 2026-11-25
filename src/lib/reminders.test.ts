@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueReminder, effectiveOffsets } from "./reminders";
+import { dueReminder, effectiveOffsets, noticeFor } from "./reminders";
 
 describe("effectiveOffsets", () => {
   it("prefers the document's own lead times", () => {
@@ -63,5 +63,25 @@ describe("subscriptions", () => {
     expect(parseAmount("12")).toBe(1200);
     expect(parseAmount("abc")).toBeNull();
     expect(monthlyCents(12000, "YEARLY")).toBe(1000);
+  });
+});
+
+describe("noticeFor", () => {
+  const today = new Date(Date.UTC(2026, 10, 25));
+  const inDays = (days: number) => new Date(today.getTime() + days * 86_400_000);
+  const offsets = [90, 30, 7];
+
+  it("stays quiet before the first lead time", () => {
+    expect(noticeFor(inDays(120), offsets, today)).toBeNull();
+  });
+
+  it("dates the notice to the most urgent lead time reached", () => {
+    // 20 days left: the 30 day mark was reached 10 days ago.
+    expect(noticeFor(inDays(20), offsets, today)).toEqual({ kind: "due", since: inDays(-10), daysLeft: 20 });
+    expect(noticeFor(inDays(7), offsets, today)).toEqual({ kind: "due", since: today, daysLeft: 7 });
+  });
+
+  it("keeps an expired document, dated to its expiry", () => {
+    expect(noticeFor(inDays(-3), offsets, today)).toEqual({ kind: "expired", since: inDays(-3), daysLeft: -3 });
   });
 });

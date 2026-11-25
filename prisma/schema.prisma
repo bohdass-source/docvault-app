@@ -29,6 +29,8 @@ model User {
   locale           String    @default("en")
   /// Colour theme of the interface, one of the names in src/lib/themes.ts.
   theme            String    @default("indigo")
+  /// When the user last opened the notifications. Newer ones count on the bell.
+  notificationsSeenAt DateTime?
 
   sessions     Session[]
   accounts     Account[]

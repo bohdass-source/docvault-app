@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { rollForward, utcToday } from "@/lib/documents";
+import { effectiveOffsets, noticeFor } from "@/lib/reminders";
 
 /**
  * Data access for the signed-in user. Every function takes the user id
@@ -78,4 +80,45 @@ export async function listFolders(userId: string) {
     orderBy: { name: "asc" },
     select: { id: true, name: true, _count: { select: { documents: true } } },
   });
+}
+
+/**
+ * The in-app notifications: every document a reminder lead time has
+ * reached, plus expired ones, most urgent first. "fresh" marks those that
+ * appeared since the user last opened the list; the bell counts them.
+ */
+export async function listNotices(userId: string) {
+  const account = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { reminderOffsets: true, notificationsSeenAt: true },
+  });
+  const documents = await db.document.findMany({
+    where: { userId, archivedAt: null },
+    select: {
+      id: true,
+      type: true,
+      title: true,
+      holderName: true,
+      expiresOn: true,
+      recurrence: true,
+      reminderOffsets: true,
+    },
+  });
+
+  const today = utcToday();
+  const seen = account.notificationsSeenAt?.getTime() ?? 0;
+
+  return documents
+    .flatMap((document) => {
+      // A recurring payment whose date passed before the nightly job rolled
+      // it on is due again, not expired.
+      const expiresOn = rollForward(document.expiresOn, document.recurrence, today);
+      const notice = noticeFor(expiresOn, effectiveOffsets(document.reminderOffsets, account.reminderOffsets), today);
+      return notice ? [{ ...document, expiresOn, ...notice, fresh: notice.since.getTime() > seen }] : [];
+    })
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+}
+
+export async function countFreshNotices(userId: string) {
+  return (await listNotices(userId)).filter((notice) => notice.fresh).length;
 }
