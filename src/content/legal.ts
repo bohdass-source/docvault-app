@@ -74,6 +74,7 @@ export const legal: Record<Locale, LegalContent> = {
             "Resend: delivery of emails such as reminders and password resets",
             "Stripe: payments, only if you subscribe to Premium",
             "Google: sign in, only if you choose to sign in with Google",
+            "An AI model provider: only if you use the assistant (Premium). For each question it receives the question and the details of your documents the assistant looks up: names, types, owners, dates, notes and prices. Never the files themselves.",
           ],
         },
         {
@@ -176,6 +177,7 @@ export const legal: Record<Locale, LegalContent> = {
             "Resend: Versand von E‑Mails wie Erinnerungen und Passwort zurücksetzen",
             "Stripe: Zahlungen, nur wenn Sie Premium abonnieren",
             "Google: Anmeldung, nur wenn Sie sich mit Google anmelden",
+            "Ein Anbieter von KI Modellen: nur wenn Sie den Assistenten nutzen (Premium). Pro Frage erhält er die Frage und die Angaben zu Ihren Dokumenten, die der Assistent nachschlägt: Namen, Arten, Inhaber, Daten, Notizen und Preise. Nie die Dateien selbst.",
           ],
         },
         {

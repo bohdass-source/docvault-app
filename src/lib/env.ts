@@ -43,6 +43,16 @@ const schema = z
     EMAIL_FROM: optional,
 
     CRON_SECRET: optional,
+
+    /**
+     * Assistant model. "ollama" runs a model on this machine (free, for
+     * development). "gateway" uses the Vercel AI Gateway with a
+     * "provider/model" id. Unset means the assistant is switched off.
+     */
+    AI_PROVIDER: z.enum(["ollama", "gateway"]).optional(),
+    AI_MODEL: optional,
+    OLLAMA_BASE_URL: optional,
+    AI_GATEWAY_API_KEY: optional,
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && !value.CRON_SECRET) {
@@ -75,6 +85,9 @@ export const capabilities = {
   stripe: Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_ID),
   email: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
   cron: Boolean(env.CRON_SECRET),
+  assistant: Boolean(
+    env.AI_MODEL && (env.AI_PROVIDER === "ollama" || (env.AI_PROVIDER === "gateway" && env.AI_GATEWAY_API_KEY)),
+  ),
 } as const;
 
 export const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");

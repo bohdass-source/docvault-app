@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 import { hasLocale, localeCookie, locales, matchLocale } from "@/i18n/config";
 
-const protectedSections = new Set(["vault", "scan", "settings", "stats"]);
+const protectedSections = new Set(["vault", "scan", "settings", "stats", "assistant"]);
 
 /**
  * Every page lives under /en or /de. A request without a locale prefix is
