@@ -16,6 +16,7 @@ import {
   parseIsoDate,
   recurrences,
   REMINDER_OFFSET_CHOICES,
+  TRIAL_REMINDER_OFFSETS,
   type RecurrenceKind,
 } from "@/lib/documents";
 import { localeFrom, text, type FormState } from "@/lib/form-state";
@@ -46,6 +47,7 @@ type DocumentData = {
   amountCents: number | null;
   currency: string | null;
   recurrence: RecurrenceKind;
+  trial: boolean;
 };
 
 type Parsed = { ok: true; data: DocumentData } | { ok: false; state: DocumentFormState };
@@ -113,6 +115,7 @@ async function parseDocument(formData: FormData, userId: string): Promise<Parsed
       amountCents,
       currency: amountCents === null ? null : currency,
       recurrence,
+      trial: isSubscription && text(formData, "trial") === "on",
     },
   };
 }
@@ -139,7 +142,13 @@ export async function createDocumentAction(
 
   const source = text(formData, "source") === "SCAN" ? "SCAN" : "MANUAL";
   const document = await db.document.create({
-    data: { ...parsed.data, userId: user.id, source },
+    // A trial ends in a charge: remind shortly before it, not months ahead.
+    data: {
+      ...parsed.data,
+      userId: user.id,
+      source,
+      reminderOffsets: parsed.data.trial ? [...TRIAL_REMINDER_OFFSETS] : [],
+    },
     select: { id: true },
   });
 
@@ -181,7 +190,12 @@ export async function updateDocumentAction(
     .getAll("reminderOffsets")
     .map((value) => Number(value))
     .filter((value) => (REMINDER_OFFSET_CHOICES as readonly number[]).includes(value));
-  const customOffsets = text(formData, "customReminders") === "on" ? [...new Set(offsets)] : [];
+  const customOffsets =
+    text(formData, "customReminders") === "on"
+      ? [...new Set(offsets)]
+      : parsed.data.trial
+        ? [...TRIAL_REMINDER_OFFSETS]
+        : [];
 
   await db.document.update({
     where: { id },

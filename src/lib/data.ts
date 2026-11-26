@@ -30,6 +30,7 @@ export async function listDocuments(userId: string) {
       amountCents: true,
       currency: true,
       recurrence: true,
+      trial: true,
       folder: { select: { id: true, name: true } },
       file: { select: { id: true } },
     },
@@ -56,6 +57,7 @@ export async function getDocument(userId: string, id: string) {
       amountCents: true,
       currency: true,
       recurrence: true,
+      trial: true,
       createdAt: true,
       file: { select: { name: true, mimeType: true, size: true } },
       reminders: { select: { offsetDays: true, expiresOn: true, sentAt: true, skipped: true } },
@@ -101,6 +103,7 @@ export async function listNotices(userId: string) {
       holderName: true,
       expiresOn: true,
       recurrence: true,
+      trial: true,
       reminderOffsets: true,
     },
   });
@@ -113,8 +116,10 @@ export async function listNotices(userId: string) {
       // A recurring payment whose date passed before the nightly job rolled
       // it on is due again, not expired.
       const expiresOn = rollForward(document.expiresOn, document.recurrence, today);
+      // Once the date has rolled on, the trial is over and it is a paid subscription.
+      const trial = document.trial && expiresOn.getTime() === document.expiresOn.getTime();
       const notice = noticeFor(expiresOn, effectiveOffsets(document.reminderOffsets, account.reminderOffsets), today);
-      return notice ? [{ ...document, expiresOn, ...notice, fresh: notice.since.getTime() > seen }] : [];
+      return notice ? [{ ...document, expiresOn, trial, ...notice, fresh: notice.since.getTime() > seen }] : [];
     })
     .sort((a, b) => a.daysLeft - b.daysLeft);
 }

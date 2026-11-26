@@ -44,7 +44,7 @@ async function NotificationsContent({ locale, dict }: { locale: Locale; dict: Di
         const line =
           notice.kind === "expired"
             ? fill(t.expiredOn, { date })
-            : fill(notice.type === "SUBSCRIPTION" ? t.paymentOn : t.expiresOn, { date });
+            : fill(notice.trial ? t.trialEndsOn : notice.type === "SUBSCRIPTION" ? t.paymentOn : t.expiresOn, { date });
         return (
           <li key={notice.id}>
             <Link

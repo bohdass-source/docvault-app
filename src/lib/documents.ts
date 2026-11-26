@@ -25,6 +25,34 @@ export type RecurrenceKind = (typeof recurrences)[number];
 
 export const currencies = ["EUR", "USD", "GBP", "CHF"] as const;
 
+/**
+ * Popular services offered as one tap names when adding a subscription.
+ * Names only: prices differ by country and plan, so the user enters theirs.
+ */
+export const subscriptionPresets = [
+  "Netflix",
+  "Spotify",
+  "YouTube Premium",
+  "Disney+",
+  "Amazon Prime",
+  "Apple Music",
+  "iCloud+",
+  "SoundCloud Go+",
+  "DAZN",
+  "ChatGPT Plus",
+  "Claude Pro",
+  "GitHub Copilot",
+  "Microsoft 365",
+  "Adobe Creative Cloud",
+  "Google One",
+  "Dropbox",
+  "Notion",
+  "Canva",
+] as const;
+
+/** A free trial ends with a charge: remind 3 days and 1 day before it. */
+export const TRIAL_REMINDER_OFFSETS = [3, 1] as const;
+
 /** Upload limits, enforced in the upload action. */
 export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 export const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;

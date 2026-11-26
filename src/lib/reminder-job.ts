@@ -18,6 +18,8 @@ type DueItem = {
   holderName: string | null;
   expiresOn: Date;
   daysLeft: number;
+  trial: boolean;
+  subscription: boolean;
   due: DueReminder;
 };
 
@@ -34,7 +36,7 @@ function compose(locale: Locale, name: string, items: DueItem[]) {
     const label = item.holderName ? `${item.title} (${item.holderName})` : item.title;
     return {
       label,
-      detail: fill(t.line, {
+      detail: fill(item.trial ? t.trialLine : item.subscription ? t.paymentLine : t.line, {
         date: formatDate(item.expiresOn, locale),
         when: formatDaysLeft(item.daysLeft, locale),
       }),
@@ -105,7 +107,8 @@ export async function sendDueReminders(now: Date = new Date()): Promise<Reminder
   for (const item of lapsed) {
     await db.document.update({
       where: { id: item.id },
-      data: { expiresOn: rollForward(item.expiresOn, item.recurrence, today) },
+      // The first charge has happened: whatever was a trial is now paid.
+      data: { expiresOn: rollForward(item.expiresOn, item.recurrence, today), trial: false },
     });
   }
 
@@ -115,8 +118,10 @@ export async function sendDueReminders(now: Date = new Date()): Promise<Reminder
     select: {
       id: true,
       title: true,
+      type: true,
       holderName: true,
       expiresOn: true,
+      trial: true,
       reminderOffsets: true,
       reminders: { select: { offsetDays: true, expiresOn: true } },
       user: { select: { id: true, email: true, name: true, locale: true, reminderOffsets: true } },
@@ -146,6 +151,8 @@ export async function sendDueReminders(now: Date = new Date()): Promise<Reminder
       holderName: document.holderName,
       expiresOn: document.expiresOn,
       daysLeft,
+      trial: document.trial,
+      subscription: document.type === "SUBSCRIPTION",
       due,
     });
     byUser.set(document.user.id, group);

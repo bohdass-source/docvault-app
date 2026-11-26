@@ -15,6 +15,7 @@ import {
   documentTypes,
   isDocumentKind,
   recurrences,
+  subscriptionPresets,
   type DocumentKind,
   type RecurrenceKind,
 } from "@/lib/documents";
@@ -33,6 +34,8 @@ export type DocumentFormValues = {
   amount?: string;
   currency?: string;
   recurrence?: RecurrenceKind;
+  /** Subscription in a free trial. */
+  trial?: boolean;
 };
 
 type Props = {
@@ -69,6 +72,8 @@ export function DocumentForm({
 
   const [type, setType] = useState<DocumentKind>(initial.type);
   const [title, setTitle] = useState(initial.title || t.types[initial.type]);
+  const [recurrence, setRecurrence] = useState<RecurrenceKind>(initial.recurrence ?? "MONTHLY");
+  const [trial, setTrial] = useState(Boolean(initial.trial));
   const [customSchedule, setCustomSchedule] = useState(Boolean(reminders && reminders.custom.length > 0));
   const [offsets, setOffsets] = useState<number[]>(
     reminders && reminders.custom.length > 0 ? reminders.custom : (reminders?.defaults ?? []),
@@ -84,6 +89,13 @@ export function DocumentForm({
     const untouched = title.trim() === "" || title === t.types[type];
     setType(next);
     if (untouched) setTitle(t.types[next]);
+  }
+
+  /** One tap on a popular service: it becomes the name of a monthly subscription. */
+  function pickPreset(name: string) {
+    setType("SUBSCRIPTION");
+    setTitle(name);
+    setRecurrence("MONTHLY");
   }
 
   const busy = pending || Boolean(createdId);
@@ -122,6 +134,32 @@ export function DocumentForm({
         {state.fieldErrors?.type ? <p className="text-sm text-danger">{state.fieldErrors.type}</p> : null}
       </div>
 
+      {isSubscription && !editing ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-ink">{t.presets.title}</p>
+          <ul className="flex flex-wrap gap-2">
+            {subscriptionPresets.map((name) => (
+              <li key={name}>
+                <button
+                  type="button"
+                  onClick={() => pickPreset(name)}
+                  aria-pressed={title === name}
+                  className={
+                    "rounded-lg border px-3 py-2 text-sm transition-colors duration-300 ease-settle " +
+                    (title === name
+                      ? "border-accent bg-surface-hover text-ink"
+                      : "border-line bg-surface-raised text-ink-muted hover:text-ink")
+                  }
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-ink-faint">{t.presets.hint}</p>
+        </div>
+      ) : null}
+
       <Field
         name="title"
         label={t.fields.title}
@@ -143,11 +181,27 @@ export function DocumentForm({
         error={state.fieldErrors?.holderName}
       />
 
+      {isSubscription ? (
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-raised p-4">
+          <input
+            type="checkbox"
+            name="trial"
+            checked={trial}
+            onChange={(event) => setTrial(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+          />
+          <span className="flex flex-col gap-1">
+            <span className="text-sm font-medium text-ink">{t.fields.trial}</span>
+            <span className="text-sm text-ink-muted">{t.fields.trialHint}</span>
+          </span>
+        </label>
+      ) : null}
+
       <Field
         name="expiresOn"
         type="date"
-        label={isSubscription ? t.fields.renewsOn : t.fields.expiresOn}
-        hint={isSubscription ? t.fields.renewsOnHint : undefined}
+        label={isSubscription ? (trial ? t.fields.trialEndsOn : t.fields.renewsOn) : t.fields.expiresOn}
+        hint={isSubscription ? (trial ? t.fields.trialEndsOnHint : t.fields.renewsOnHint) : undefined}
         defaultValue={initial.expiresOn}
         min="2000-01-01"
         max="2100-12-31"
@@ -160,7 +214,7 @@ export function DocumentForm({
         <div className="grid grid-cols-2 gap-3">
           <Field
             name="amount"
-            label={t.fields.amount}
+            label={trial ? t.fields.amountAfterTrial : t.fields.amount}
             defaultValue={initial.amount ?? ""}
             inputMode="decimal"
             autoComplete="off"
@@ -191,7 +245,11 @@ export function DocumentForm({
             <select
               id="field-recurrence"
               name="recurrence"
-              defaultValue={initial.recurrence ?? "MONTHLY"}
+              value={recurrence}
+              onChange={(event) => {
+                const next = recurrences.find((kind) => kind === event.target.value);
+                if (next) setRecurrence(next);
+              }}
               className={inputClass}
             >
               {recurrences.map((kind) => (

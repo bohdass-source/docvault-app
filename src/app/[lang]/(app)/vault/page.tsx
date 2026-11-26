@@ -29,7 +29,7 @@ type Row = Awaited<ReturnType<typeof listDocuments>>[number] & { daysLeft: numbe
 function DocumentRow({ row, locale, dict }: { row: Row; locale: Locale; dict: Dictionary }) {
   const price =
     row.amountCents !== null && row.currency ? formatMoney(row.amountCents, row.currency, locale) : null;
-  const details = [row.holderName, price].filter(Boolean).join(" · ");
+  const details = [row.trial ? dict.documents.trialBadge : null, row.holderName, price].filter(Boolean).join(" · ");
 
   return (
     <li>

@@ -116,6 +116,7 @@ async function DocumentContent({ id, locale, dict }: { id: string; locale: Local
             amount: document.amountCents === null ? "" : (document.amountCents / 100).toFixed(2),
             currency: document.currency ?? "EUR",
             recurrence: document.recurrence,
+            trial: document.trial,
           }}
         />
       </section>

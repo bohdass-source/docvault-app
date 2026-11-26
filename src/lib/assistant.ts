@@ -13,6 +13,7 @@ import {
   parseIsoDate,
   recurrences,
   toIsoDate,
+  TRIAL_REMINDER_OFFSETS,
   utcToday,
 } from "@/lib/documents";
 import { env } from "@/lib/env";
@@ -71,6 +72,7 @@ type Row = {
   amountCents: number | null;
   currency: string | null;
   recurrence: string;
+  trial: boolean;
   folder: { name: string } | null;
 };
 
@@ -84,6 +86,7 @@ const rowSelect = {
   amountCents: true,
   currency: true,
   recurrence: true,
+  trial: true,
   folder: { select: { name: true } },
 } as const;
 
@@ -101,6 +104,7 @@ function compactRow(row: Row, today: Date, locale: Locale) {
     daysLeft: daysUntil(row.expiresOn, today),
     ...(row.amountCents !== null ? { price: `${(row.amountCents / 100).toFixed(2)} ${row.currency}` } : {}),
     ...(row.recurrence !== "NONE" ? { renews: row.recurrence.toLowerCase() } : {}),
+    ...(row.trial ? { trial: "free trial, ends on the date, then the first payment" } : {}),
     ...(row.notes ? { notes: row.notes.slice(0, 160) } : {}),
   };
 }
@@ -237,6 +241,10 @@ export function assistantTools(userId: string, locale: Locale, onChange: () => v
         price: z.number().positive().max(1_000_000).optional(),
         currency: z.enum(currencies).optional(),
         renews: z.enum(recurrences).optional(),
+        trial: z
+          .boolean()
+          .optional()
+          .describe("True for a free trial. expiresOn is then the day the trial ends and the first payment is taken."),
       }),
       execute: async (input) => {
         const expiresOn = parseIsoDate(input.expiresOn);
@@ -267,6 +275,8 @@ export function assistantTools(userId: string, locale: Locale, onChange: () => v
             amountCents: isSubscription && input.price ? Math.round(input.price * 100) : null,
             currency: isSubscription && input.price ? (input.currency ?? "EUR") : null,
             recurrence: isSubscription ? (input.renews ?? "NONE") : "NONE",
+            trial: isSubscription && Boolean(input.trial),
+            reminderOffsets: isSubscription && input.trial ? [...TRIAL_REMINDER_OFFSETS] : [],
           },
           select: { id: true, title: true },
         });
