@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { href, type Locale } from "@/i18n/config";
@@ -7,6 +8,10 @@ import { auth } from "@/lib/auth";
 
 /** Reads the session from the request cookies. Deduplicated per render. */
 export const getSession = cache(async () => {
+  // A session is always request time. Saying so up front keeps Next.js
+  // from treating the clock reads inside the auth library (expiry checks)
+  // as part of a prerender.
+  await connection();
   return auth.api.getSession({ headers: await headers() });
 });
 
