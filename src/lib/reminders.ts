@@ -67,3 +67,15 @@ export function noticeFor(expiresOn: Date, offsets: number[], today: Date): Noti
   if (reached === undefined) return null;
   return { kind: "due", since: new Date(expiresOn.getTime() - reached * DAY_MS), daysLeft };
 }
+
+export type SubjectKind = "one" | "onePayment" | "oneTrial" | "many" | "manyMixed";
+
+/**
+ * Which subject line a reminder digest gets. Subscriptions are payments,
+ * not expiries, so a digest that holds any of them uses neutral wording.
+ */
+export function subjectKind(items: ReadonlyArray<{ subscription: boolean; trial: boolean }>): SubjectKind {
+  const [first] = items;
+  if (items.length === 1 && first) return first.trial ? "oneTrial" : first.subscription ? "onePayment" : "one";
+  return items.some((item) => item.subscription || item.trial) ? "manyMixed" : "many";
+}

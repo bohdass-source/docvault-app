@@ -241,3 +241,16 @@ model UsageEvent {
   @@index([userId, createdAt])
   @@map("usage_event")
 }
+
+// Attempt counters against brute force and abuse. Better Auth keeps its
+// per-endpoint counters here (storage: "database"), so limits hold across
+// serverless instances. src/lib/rate-limit.ts uses the same table for the
+// Server Actions, under keys that start with "action:".
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}

@@ -9,6 +9,7 @@ import { assistantInstructions, assistantModel, assistantTools } from "@/lib/ass
 import { db } from "@/lib/db";
 import { isPremium, utcToday } from "@/lib/documents";
 import { env } from "@/lib/env";
+import { LIMITS, withinLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
@@ -40,6 +41,11 @@ export async function askAssistantAction(rawLocale: string, history: ChatTurn[])
 
   const configured = assistantModel();
   if (!configured) return { ok: false, error: t.errors.unavailable };
+
+  // Each turn costs a model call: a cap keeps one account from running up the bill.
+  if (!(await withinLimit(`assistant:${user.id}`, ...LIMITS.assistantPerUser))) {
+    return { ok: false, error: t.errors.tooMany };
+  }
 
   let changed = false;
   const messages: ModelMessage[] = parsed.data.slice(-HISTORY).map((turn) => ({ role: turn.role, content: turn.content }));

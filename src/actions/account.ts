@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { decryptFile } from "@/lib/file-crypto";
 import { localeFrom, text, type FormState } from "@/lib/form-state";
+import { LIMITS, withinLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 
 function errorCode(error: unknown): string | null {
@@ -21,7 +22,7 @@ function errorCode(error: unknown): string | null {
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser();
+  const user = await requireUser();
   const locale = localeFrom(formData);
   const t = getDictionary(locale).account;
 
@@ -33,6 +34,10 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
     return field === "newPassword"
       ? { fieldErrors: { newPassword: t.errors.passwordLength } }
       : { fieldErrors: { currentPassword: t.errors.currentRequired } };
+  }
+
+  if (!(await withinLimit(`password-check:${user.id}`, ...LIMITS.passwordCheckPerUser))) {
+    return { message: t.errors.tooManyAttempts };
   }
 
   try {
@@ -125,13 +130,17 @@ export async function exportDataAction(): Promise<ExportedData> {
 }
 
 export async function deleteAccountAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireUser();
+  const user = await requireUser();
   const locale = localeFrom(formData);
   const t = getDictionary(locale).account;
 
   if (text(formData, "confirm") !== "on") return { fieldErrors: { confirm: t.errors.confirmRequired } };
   const password = text(formData, "password");
   if (!password) return { fieldErrors: { password: t.errors.currentRequired } };
+  // Shares its counter with the password change: both test the password.
+  if (!(await withinLimit(`password-check:${user.id}`, ...LIMITS.passwordCheckPerUser))) {
+    return { message: t.errors.tooManyAttempts };
+  }
 
   try {
     await auth.api.deleteUser({ body: { password }, headers: await headers() });

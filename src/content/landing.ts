@@ -149,9 +149,9 @@ export const landing: Record<Locale, LandingContent> = {
       count: "3",
       countLabel: "documents on watch",
       rows: [
-        { title: "Car insurance", detail: "16 Nov 2026", badge: "in 5 days", tone: "danger" },
-        { title: "Passport", detail: "8 Dec 2026 · Anna", badge: "in 27 days", tone: "warn" },
-        { title: "Washing machine warranty", detail: "15 Oct 2027", badge: "in 11 months", tone: "muted" },
+        { title: "Car insurance", detail: "Reminder sent", badge: "in 5 days", tone: "danger" },
+        { title: "Passport", detail: "Anna · reminder sent", badge: "in 27 days", tone: "warn" },
+        { title: "Washing machine warranty", detail: "All good for now", badge: "in 11 months", tone: "muted" },
       ],
     },
     footer: {
@@ -280,9 +280,9 @@ export const landing: Record<Locale, LandingContent> = {
       count: "3",
       countLabel: "Dokumente im Blick",
       rows: [
-        { title: "Kfz Versicherung", detail: "16. Nov. 2026", badge: "in 5 Tagen", tone: "danger" },
-        { title: "Reisepass", detail: "8. Dez. 2026 · Anna", badge: "in 27 Tagen", tone: "warn" },
-        { title: "Garantie Waschmaschine", detail: "15. Okt. 2027", badge: "in 11 Monaten", tone: "muted" },
+        { title: "Kfz Versicherung", detail: "Erinnerung gesendet", badge: "in 5 Tagen", tone: "danger" },
+        { title: "Reisepass", detail: "Anna · erinnert", badge: "in 27 Tagen", tone: "warn" },
+        { title: "Garantie Waschmaschine", detail: "Alles in Ordnung", badge: "in 11 Monaten", tone: "muted" },
       ],
     },
     footer: {

@@ -6,7 +6,7 @@ import { daysUntil, rollForward, utcToday } from "@/lib/documents";
 import { sendEmail } from "@/lib/email";
 import { appUrl } from "@/lib/env";
 import { fill, formatDate, formatDaysLeft } from "@/lib/format";
-import { dueReminder, effectiveOffsets, type DueReminder } from "@/lib/reminders";
+import { dueReminder, effectiveOffsets, subjectKind, type DueReminder } from "@/lib/reminders";
 
 const DAY_MS = 86_400_000;
 /** Longest selectable lead time is 180 days. Nothing further out can be due. */
@@ -44,16 +44,26 @@ function compose(locale: Locale, name: string, items: DueItem[]) {
   });
 
   const first = items[0];
-  const subject =
-    items.length === 1 && first
-      ? fill(t.subjectOne, { title: first.title, when: formatDaysLeft(first.daysLeft, locale) })
-      : fill(t.subjectMany, { count: items.length });
+  const kind = subjectKind(items);
+  const templates = {
+    one: t.subjectOne,
+    onePayment: t.subjectOnePayment,
+    oneTrial: t.subjectOneTrial,
+    many: t.subjectMany,
+    manyMixed: t.subjectManyMixed,
+  } as const;
+  const subject = fill(templates[kind], {
+    title: first?.title ?? "",
+    when: first ? formatDaysLeft(first.daysLeft, locale) : "",
+    count: items.length,
+  });
+  const intro = kind === "many" || kind === "one" ? t.intro : t.introMixed;
 
   const greeting = fill(t.greeting, { name });
   const text = [
     greeting,
     "",
-    t.intro,
+    intro,
     "",
     ...lines.map((line) => `• ${line.label}: ${line.detail}`),
     "",
@@ -64,7 +74,7 @@ function compose(locale: Locale, name: string, items: DueItem[]) {
 
   const html = [
     `<p>${escapeHtml(greeting)}</p>`,
-    `<p>${escapeHtml(t.intro)}</p>`,
+    `<p>${escapeHtml(intro)}</p>`,
     "<ul>",
     ...lines.map((line) => `<li><strong>${escapeHtml(line.label)}</strong>: ${escapeHtml(line.detail)}</li>`),
     "</ul>",

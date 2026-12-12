@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueReminder, effectiveOffsets, noticeFor } from "./reminders";
+import { dueReminder, effectiveOffsets, noticeFor, subjectKind } from "./reminders";
 
 describe("effectiveOffsets", () => {
   it("prefers the document's own lead times", () => {
@@ -83,5 +83,22 @@ describe("noticeFor", () => {
 
   it("keeps an expired document, dated to its expiry", () => {
     expect(noticeFor(inDays(-3), offsets, today)).toEqual({ kind: "expired", since: inDays(-3), daysLeft: -3 });
+  });
+});
+
+describe("subjectKind", () => {
+  const doc = { subscription: false, trial: false };
+  const sub = { subscription: true, trial: false };
+  const trial = { subscription: true, trial: true };
+
+  it("names a single item by what is due", () => {
+    expect(subjectKind([doc])).toBe("one");
+    expect(subjectKind([sub])).toBe("onePayment");
+    expect(subjectKind([trial])).toBe("oneTrial");
+  });
+
+  it("keeps expiry wording only when every item is a document", () => {
+    expect(subjectKind([doc, doc])).toBe("many");
+    expect(subjectKind([doc, sub])).toBe("manyMixed");
   });
 });

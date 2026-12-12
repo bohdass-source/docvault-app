@@ -9,6 +9,7 @@ import { href } from "@/i18n/config";
 import { auth } from "@/lib/auth";
 import { appUrl, capabilities } from "@/lib/env";
 import { localeFrom, text, type FormState } from "@/lib/form-state";
+import { clientIp, LIMITS, withinLimit } from "@/lib/rate-limit";
 
 const email = z.email().max(254);
 const password = z.string().min(8).max(128);
@@ -39,6 +40,10 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
       if (field === "password") fieldErrors.password = t.errors.passwordLength;
     }
     return { fieldErrors, values };
+  }
+
+  if (!(await withinLimit(`sign-up:ip:${await clientIp()}`, ...LIMITS.signUpPerIp))) {
+    return { message: t.errors.tooManyAttempts, values };
   }
 
   try {
@@ -75,6 +80,14 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) {
     return { message: t.errors.invalidCredentials, values };
   }
+
+  // Better Auth's own limiter only guards its HTTP routes; Server Actions
+  // call auth.api directly, so they count attempts here.
+  const ip = await clientIp();
+  const allowed =
+    (await withinLimit(`sign-in:ip:${ip}`, ...LIMITS.signInPerIp)) &&
+    (await withinLimit(`sign-in:email:${parsed.data.email.toLowerCase()}`, ...LIMITS.signInPerEmail));
+  if (!allowed) return { message: t.errors.tooManyAttempts, values };
 
   try {
     // callbackURL is where a fresh confirmation link lands if the address is not verified yet.
@@ -129,6 +142,13 @@ export async function requestPasswordResetAction(
   if (!parsed.success) {
     return { fieldErrors: { email: t.errors.emailInvalid }, values };
   }
+
+  // Over the limit, no email goes out, but the answer stays the same, so
+  // the form never tells whether an account exists.
+  const allowed =
+    (await withinLimit(`reset:ip:${await clientIp()}`, ...LIMITS.resetPerIp)) &&
+    (await withinLimit(`reset:email:${parsed.data.toLowerCase()}`, ...LIMITS.resetPerEmail));
+  if (!allowed) return { ok: true, message: t.resetSent };
 
   try {
     await auth.api.requestPasswordReset({

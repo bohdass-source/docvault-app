@@ -68,6 +68,25 @@ export const auth = betterAuth({
     deleteUser: { enabled: true },
   },
 
+  // Guards the public /api/auth/* routes, which anyone can call directly.
+  // Counters live in Postgres: in-memory counters reset with every
+  // serverless instance and would stop nothing. Server Actions call
+  // auth.api directly and bypass this; they use src/lib/rate-limit.ts.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 10 * 60, max: 20 },
+      "/sign-up/email": { window: 60 * 60, max: 5 },
+      "/request-password-reset": { window: 60 * 60, max: 10 },
+      "/send-verification-email": { window: 60 * 60, max: 5 },
+      "/change-password": { window: 15 * 60, max: 5 },
+      "/delete-user": { window: 15 * 60, max: 5 },
+    },
+  },
+
   // Must stay last: lets auth.api.* set cookies when called from Server Actions.
   plugins: [nextCookies()],
 });
