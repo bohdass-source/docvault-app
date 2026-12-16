@@ -14,6 +14,7 @@ import { neon } from "@neondatabase/serverless";
 import { hashPassword } from "better-auth/crypto";
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
+import sharp from "sharp";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
@@ -57,25 +58,56 @@ const documents = [
   { type: "PASSPORT", title: "Kinderreisepass", holder: "Lena", days: 64, folder: "Familie" },
   { type: "DRIVER_LICENSE", title: "Führerschein", holder: "Max", days: 2190, folder: "Auto" },
   { type: "VEHICLE", title: "Hauptuntersuchung", days: 5, folder: "Auto", notes: "TÜV Termin buchen" },
-  { type: "INSURANCE", title: "Kfz Versicherung", days: 46, folder: "Auto", notes: "Kündigungsfrist 1 Monat vor Ablauf" },
+  { type: "INSURANCE", title: "Kfz Versicherung", days: 46, folder: "Auto", notes: "Kündigungsfrist 1 Monat vor Ablauf", file: "policy" },
   { type: "INSURANCE", title: "Hausratversicherung", days: 203, folder: "Haushalt" },
   { type: "WARRANTY", title: "Garantie Waschmaschine", days: 331, folder: "Haushalt" },
   { type: "WARRANTY", title: "Garantie Laptop", days: -12, folder: "Haushalt" },
-  { type: "SUBSCRIPTION", title: "Musik Streaming", days: 9, amount: 1099, currency: "EUR", recurrence: "MONTHLY" },
-  { type: "SUBSCRIPTION", title: "Cloud Speicher", days: 140, amount: 2999, currency: "EUR", recurrence: "YEARLY" },
-  { type: "SUBSCRIPTION", title: "Fitnessstudio", days: 21, amount: 3490, currency: "EUR", recurrence: "MONTHLY" },
+  { type: "VISA", title: "Aufenthaltstitel", holder: "Sofia", days: 118, folder: "Familie", notes: "Verlängerung 8 Wochen vorher beantragen" },
+  { type: "SUBSCRIPTION", title: "Netflix", days: 9, amount: 1399, currency: "EUR", recurrence: "MONTHLY" },
+  { type: "SUBSCRIPTION", title: "Spotify", days: 17, amount: 1099, currency: "EUR", recurrence: "MONTHLY" },
+  { type: "SUBSCRIPTION", title: "iCloud+", days: 140, amount: 3588, currency: "EUR", recurrence: "YEARLY" },
+  { type: "SUBSCRIPTION", title: "Fitnessstudio", days: 21, amount: 3490, currency: "EUR", recurrence: "MONTHLY", notes: "Kündigung nur schriftlich" },
+  { type: "SUBSCRIPTION", title: "Disney+", days: 3, amount: 999, currency: "EUR", recurrence: "MONTHLY", trial: true, notes: "Probemonat, danach kostenpflichtig" },
 ];
 
+// A made-up policy page, attached to the car insurance so the detail view
+// shows a stored file. Its date matches the document's expiry.
+async function policyImage(expiresIso) {
+  const [y, m, d] = expiresIso.split("-");
+  const rows = [
+    ["Kfz-Haftpflichtversicherung", 30, "bold"],
+    ["Versicherungsschein Nr. 4711-2026-88", 20],
+    ["Versicherungsnehmer: Max Muster", 20],
+    [`Gültig bis: ${d}.${m}.${y}`, 24, "bold"],
+  ];
+  let top = 30;
+  const text = rows
+    .map(([content, size, weight]) => {
+      top += size * 2;
+      return `<text x="40" y="${top}" font-family="Helvetica, Arial" font-size="${size}" font-weight="${weight ?? "normal"}" fill="#111">${content}</text>`;
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${top + 60}"><rect width="100%" height="100%" fill="#fff"/>${text}</svg>`;
+  return sharp(Buffer.from(svg)).jpeg({ quality: 85 }).toBuffer();
+}
+
 for (const doc of documents) {
+  const documentId = randomUUID();
   await sql`
     insert into document
       (id, "userId", type, title, "holderName", "expiresOn", source, notes, "folderId",
-       "amountCents", currency, recurrence, "createdAt", "updatedAt")
+       "amountCents", currency, recurrence, trial, "createdAt", "updatedAt")
     values
-      (${randomUUID()}, ${userId}, ${doc.type}::"DocumentType", ${doc.title}, ${doc.holder ?? null},
+      (${documentId}, ${userId}, ${doc.type}::"DocumentType", ${doc.title}, ${doc.holder ?? null},
        ${inDays(doc.days)}::date, 'MANUAL'::"DocumentSource", ${doc.notes ?? null},
        ${doc.folder ? folders[doc.folder] : null}, ${doc.amount ?? null}, ${doc.currency ?? null},
-       ${doc.recurrence ?? "NONE"}::"Recurrence", now(), now())`;
+       ${doc.recurrence ?? "NONE"}::"Recurrence", ${doc.trial ?? false}, now(), now())`;
+  if (doc.file === "policy") {
+    const data = await policyImage(inDays(doc.days));
+    await sql`
+      insert into document_file (id, "documentId", "userId", name, "mimeType", size, data, "createdAt")
+      values (${randomUUID()}, ${documentId}, ${userId}, 'kfz-police.jpg', 'image/jpeg', ${data.length}, ${data}, now())`;
+  }
 }
 
 console.log(`Demo account ready: ${DEMO_EMAIL} with ${documents.length} documents and ${Object.keys(folders).length} folders.`);
