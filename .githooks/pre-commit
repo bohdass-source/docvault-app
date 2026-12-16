@@ -1,0 +1,43 @@
+#!/bin/sh
+# Refuses commits that would publish secrets or personal details.
+# Installed by `npm install` (the "prepare" script sets core.hooksPath).
+# Bypass only if you are certain: git commit --no-verify
+
+fail=0
+
+# 1. Who is committing. Without a configured identity git falls back to the
+#    macOS user and computer name, which then becomes public in the history.
+ident=$(git var GIT_AUTHOR_IDENT | sed 's/ [0-9]* [-+][0-9]*$//')
+case "$ident" in
+  *.local\>*|*.lan\>*|*.home\>*|*@gmail.com\>*|*@googlemail.com\>*)
+    echo "✖ Commit author would be public: $ident"
+    echo "  Set a neutral identity for this repo:"
+    echo "    git config user.name DocVault && git config user.email dev@localhost"
+    fail=1 ;;
+esac
+
+# 2. Files that must never be committed.
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+for f in $files; do
+  case "$f" in
+    .env.example) ;;
+    .env|.env.*|*/.env|*/.env.*|*.pem|*.key|*.p12|*.pfx|*.bundle|*id_rsa*|*id_ed25519*)
+      echo "✖ Secret file staged: $f"; fail=1 ;;
+  esac
+done
+
+# 3. Secret-looking values in the added lines.
+pattern='postgres(ql)?://[^ "'"'"']*:[^ "'"'"']*@|npg_[A-Za-z0-9]{8,}|sk_(live|test)_[A-Za-z0-9]{10,}|rk_(live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{8,}|GOCSPX-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|vck_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(SECRET|PASSWORD|TOKEN|API_KEY|ENCRYPTION_KEY)[A-Z_]*=[^ $"'"'"']{8,}'
+hits=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude)package-lock.json' ':(exclude).githooks/pre-commit' \
+  | grep '^+' | grep -v '^+++' | grep -nE "$pattern")
+if [ -n "$hits" ]; then
+  echo "✖ Possible secret in staged changes:"
+  echo "$hits" | cut -c1-120
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "Commit blocked. Keep secrets in .env.local (git-ignored)."
+  exit 1
+fi
